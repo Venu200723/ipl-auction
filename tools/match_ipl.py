@@ -17,7 +17,7 @@ ipl=list(by.values())
 ALIAS={  # our name -> IPL name (manually verified same person)
  'Mujeeb Rahman':'Mujeeb Ur Rahman','Mayank Agarawal':'Mayank Agarwal','William Orourke':"Will O'Rourke",'Lungisani Ngidi':'Lungi Ngidi',
  'K.S. Bharat':'KS Bharat','Quinton De Kock':'Quinton de Kock','Allah Mohammad Ghazanfar':'Allah Ghazanfar',
- 'Auqib Dar':'Auqib Nabi','Sediqullah Atal':'Sediq Atal','Harnoor Pannu':'Harnoor Singh','Kumar Kartikeya Singh':'Kumar Kartikeya','Tejasvi Singh':'Tejasvi Dahiya','Naveen Ul Haq':'Naveen-ul-Haq','Lungisani Ngidi':'Lungi Ngidi','Mohd. Arshad Khan':'Arshad Khan','R. Sai Kishore':'Sai Kishore','T. Natarajan':'T Natarajan',
+ 'Auqib Dar':'Auqib Nabi','Sediqullah Atal':'Sediq Atal','Harnoor Pannu':'Harnoor Singh','Kumar Kartikeya Singh':'Kumar Kartikeya','Tejasvi Singh':'Tejasvi Dahiya','Naveen Ul Haq':'Naveen-ul-Haq','Lungisani Ngidi':'Lungi Ngidi','Mohd. Arshad Khan':'Arshad Khan','R. Sai Kishore':'Sai Kishore','T. Natarajan':'T Natarajan','Vaibhav Suryavanshi':'Vaibhav Sooryavanshi','Shahbaz Ahamad':'Shahbaz Ahmed','Bevan John Jacobs':'Bevon Jacobs','Tanay Thyagarajann':'Tanay Thyagarajan','Ben Howell':'Benny Howell',
 }
 def key(n): return ' '.join(norm(n))
 idx={}

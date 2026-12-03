@@ -20,7 +20,7 @@ KW={'India':['india','ranji','mushtaq','hazare','duleep','deodhar','premier leag
 ALIAS={'Mujeeb Rahman':'Mujeeb Ur Rahman','Mayank Agarawal':'Mayank Agarwal','William Orourke':"Will O'Rourke",'Lungisani Ngidi':'Lungi Ngidi','Md Shoriful Islam':'Shoriful Islam',
  'Naveen Ul Haq':'Naveen-ul-Haq','Wesley Agar':'Wes Agar','Daniel Lawrence':'Dan Lawrence','Joshua Tongue':'Josh Tongue','Joshua Little':'Josh Little','Benjamin McDermott':'Ben McDermott',
  'William Sutherland':'Will Sutherland','Bevon-John Jacobs':'Bevon Jacobs','Sediqullah Atal':'Sediqullah Atal','Mohammad Waqar Salamkheil':'Waqar Salamkheil','Tanzim Hasan Sakib':'Tanzim Hasan Sakib',
- 'Allah Mohammad Ghazanfar':'Allah Ghazanfar','Viyaskanth Vijayakanth':'Vijayakanth Viyaskanth','Esakkimuthu Ayyakutti':'Esakkimuthu A','PV.Satyanarayana Raju':'Satyanarayana Raju'}
+ 'Allah Mohammad Ghazanfar':'Allah Ghazanfar','Viyaskanth Vijayakanth':'Vijayakanth Viyaskanth','Esakkimuthu Ayyakutti':'Esakkimuthu A','PV.Satyanarayana Raju':'Satyanarayana Raju','Jeffery Vandersay':'Jeffrey Vandersay','Daniel Mousley':'Dan Mousley','Benjamin Sears':'Ben Sears','Zahir Khan Pakten':'Zahir Khan','L.R Chethan':'LR Chethan','Sudip Gharami':'Sudip Kumar Gharami','S. Rithik Easwaran':'Rithik Easwaran','Vaibhav Suryavanshi':'Vaibhav Sooryavanshi','Bevan John Jacobs':'Bevon Jacobs'}
 def find_cb(name,country):
     for n in [name,ALIAS.get(name)]:
         if not n: continue

@@ -1,0 +1,10 @@
+CSK|5500|1|0: Ruturaj Gaikwad=1800, *Matheesha Pathirana=1300, Shivam Dube=1200, Ravindra Jadeja=1800, MS Dhoni=400
+DC|7300|2|0: Axar Patel=1650, Kuldeep Yadav=1325, *Tristan Stubbs=1000, Abishek Porel=400
+GT|6900|1|0: *Rashid Khan=1800, Shubman Gill=1650, Sai Sudharsan=850, Rahul Tewatia=400, Shahrukh Khan=400
+KKR|5100|0|0: Rinku Singh=1300, Varun Chakaravarthy=1200, *Sunil Narine=1200, *Andre Russell=1200, Harshit Rana=400, Ramandeep Singh=400
+LSG|6900|1|0: *Nicholas Pooran=2100, Ravi Bishnoi=1100, Mayank Yadav=1100, Mohsin Khan=400, Ayush Badoni=400
+MI|4500|1|1: Jasprit Bumrah=1800, Suryakumar Yadav=1635, Hardik Pandya=1635, Rohit Sharma=1630, Tilak Varma=800
+PBKS|11050|4|0: Shashank Singh=550, Prabhsimran Singh=400
+RR|4100|0|0: Sanju Samson=1800, Yashasvi Jaiswal=1800, Riyan Parag=1400, Dhruv Jurel=1400, *Shimron Hetmyer=1100, Sandeep Sharma=400
+RCB|8300|3|0: Virat Kohli=2100, Rajat Patidar=1100, Yash Dayal=500
+SRH|4500|1|1: *Pat Cummins=1800, Abhishek Sharma=1400, Nitish Kumar Reddy=600, *Heinrich Klaasen=2300, *Travis Head=1400
