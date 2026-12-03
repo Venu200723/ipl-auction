@@ -44,8 +44,35 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
-let cid = store.get('ipl-cid', null);
-if (!cid){ cid = Math.random().toString(36).slice(2, 10); store.set('ipl-cid', cid); }
+// Everything this app keeps in localStorage, all under the "iplauc:" namespace:
+//   iplauc:device  random id for this browser, used for your seat in a room (renewed after a room closes)
+//   iplauc:name    the name you typed last time
+//   iplauc:room    your copy of the room you are in (deleted when the room closes, finishes or is older than 24 h)
+//   iplauc:closed  codes of rooms closed on this device in the last 24 h, so they cannot be reopened from a stale copy
+const NS = 'iplauc:', K = { dev: NS + 'device', name: NS + 'name', room: NS + 'room', closed: NS + 'closed' };
+const DAY = 24 * 3600e3, RESULTS_TTL = 30 * 60e3;
+function lsKeys(){ const out = []; try { for (let i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch {} return out; }
+function lsDel(k){ try { localStorage.removeItem(k); } catch {} }
+function roomIsOver(r){
+  if (!r || !r.S || !r.S.code) return true;
+  const t = store.get(K.closed, {});
+  return Date.now() - (r.savedAt || 0) > DAY || !!r.S.closed || !!t[r.S.code] || (r.S.phase === 'results' && r.S.revealedAt && Date.now() - r.S.revealedAt > RESULTS_TTL);
+}
+(function cleanStorage(){
+  // one-time move from the old un-namespaced keys
+  const oldName = store.get('ipl-name', null), oldCid = store.get('ipl-cid', null), oldRoom = store.get('ipl-room', null);
+  if (oldName && !store.get(K.name, null)) store.set(K.name, oldName);
+  if (oldCid && !store.get(K.dev, null)) store.set(K.dev, oldCid);
+  if (oldRoom && !store.get(K.room, null)) store.set(K.room, oldRoom);
+  const t = store.get(K.closed, {}); Object.keys(t).forEach(c => { if (Date.now() - t[c] > DAY) delete t[c]; });
+  if (Object.keys(t).length) store.set(K.closed, t); else lsDel(K.closed);
+  if (roomIsOver(store.get(K.room, null))) lsDel(K.room);
+  const known = new Set(Object.values(K));
+  lsKeys().forEach(k => { if (k && (/^ipl-/.test(k) || (k.startsWith(NS) && !known.has(k)))) lsDel(k); });
+})();
+let cid = store.get(K.dev, null);
+if (!cid){ cid = Math.random().toString(36).slice(2, 10); store.set(K.dev, cid); }
+window.__lsKeys = () => lsKeys().filter(Boolean);
 
 // ---------- data ----------
 let INDEX = null; const EDITIONS = {}; let ED = null; let PMAP = {};
@@ -96,7 +123,7 @@ function addLog(msg){ S.log.unshift(msg); if (S.log.length > 250) S.log.length =
 
 // ---------- host logic ----------
 function hostHandle(from, m){
-  if (!S) return;
+  if (!S || S.closed) return;
   const person = S.people[from];
   if (m.t === 'hello'){
     const name = String(m.name || 'Player').slice(0, 20);
@@ -148,6 +175,7 @@ function hostHandle(from, m){
   if (from !== cid) return;            // everything below is host-only
   if (m.t === 'start') return startAuction();
   if (m.t === 'makeHost') return transferHost(m.to);
+  if (m.t === 'closeRoom') return closeRoom(S.phase === 'results' && m.why !== 'deleted' ? 'closed' : 'deleted');
   if (m.t === 'pause'){
     const c = S.cur; if (!c || c.status !== 'bidding') return;
     if (!c.paused){ c.paused = true; c.left = Math.max(0, endsAt - Date.now()); addLog('⏸ Auction paused'); }
@@ -176,9 +204,9 @@ function hostHandle(from, m){
   }
   if (m.t === 'reveal'){
     activeTeams().forEach(c => { if (!S.xi[c]){ const a = autoPick(c, S); if (a){ S.xi[c] = a; addLog(`🤖 Auto-picked the XI for ${c}`); } } });
-    S.phase = 'results'; addLog('🏆 Fantasy results revealed'); return commit();
+    S.phase = 'results'; S.revealedAt = Date.now(); addLog('🏆 Fantasy results revealed'); return commit();
   }
-  if (m.t === 'reopenXI'){ S.phase = 'xi'; S.sim = null; return commit(); }
+  if (m.t === 'reopenXI'){ S.phase = 'xi'; S.sim = null; delete S.revealedAt; return commit(); }
   if (m.t === 'sim'){ S.sim = simulate(S, (m.seed >>> 0) || hash(S.code + Date.now())); addLog('🎲 Simulated a 14-match season'); return commit(); }
   if (m.t === 'backToAuction'){ S.phase = 'auction'; return commit(); }
 }
@@ -478,7 +506,35 @@ function snapshot(){
   return s;
 }
 function broadcast(){ const snap = snapshot(); Object.values(conns).forEach(c => { if (c.open) try { c.send({ t: 'state', s: snap }); } catch {} }); return snap; }
-function persist(snap){ if (S) store.set('ipl-room', { S: snap || S, savedAt: Date.now(), name: myName }); }
+let closing = false, rejoinMode = null;
+function persist(snap){
+  if (!S || closing || S.closed) return;
+  if (store.get(K.closed, {})[S.code]) return;
+  store.set(K.room, { S: snap || S, savedAt: Date.now(), name: myName });
+}
+// ---------- closing / deleting a room ----------
+function closeLocal(code, why){
+  if (closing) return; closing = true;
+  const t = store.get(K.closed, {}); if (code) t[code] = Date.now(); store.set(K.closed, t);
+  lsDel(K.room); lsDel(K.dev);                       // room copy and seat id go; a new device id is made next time
+  clearInterval(scanTimer); clearTimeout(claimTimer); migrating = null; rejoinMode = null;
+  try { Object.values(voice.calls).forEach(c => { try { c.close(); } catch {} }); if (voice.stream) voice.stream.getTracks().forEach(tr => tr.stop()); } catch {}
+  try { if (hostConn) hostConn.close(); } catch {}
+  Object.values(conns).forEach(c => { try { c.close(); } catch {} });
+  try { if (hpeer) hpeer.destroy(); } catch {}
+  try { if (peer) peer.destroy(); } catch {}
+  S = null; isHost = false; hostConn = null; hpeer = null; peer = null;
+  setTimeout(() => location.replace(location.pathname + '?closed=' + encodeURIComponent(code || '') + '&why=' + (why || 'closed')), 150);
+}
+function closeRoom(why){             // host only: tombstone in the state, tell everyone, then wipe locally
+  if (!isHost || !S || S.closed) return;
+  S.closed = { at: Date.now(), why };
+  addLog(why === 'deleted' ? '🗑 The host deleted the room' : '🔒 Room closed');
+  commit();                                          // the state with the tombstone reaches every client
+  Object.values(conns).forEach(c => { try { if (c.open) c.send({ t: 'closed', why }); } catch {} });
+  const code = S.code;
+  setTimeout(() => closeLocal(code, why), 1500);
+}
 function commit(){
   S.v++;
   const snap = broadcast();
@@ -571,6 +627,7 @@ function becomeHost(ep, how){        // how: create | migrate | transfer | resum
     setInterval(() => { if (isHost && S && S.phase === 'auction') broadcast(); }, 3000);
     setInterval(() => { if (isHost && S) Object.values(conns).forEach(c => { if (c.open) try { c.send({ t: 'hb', v: S.v, ep: S.ep }); } catch {} }); }, HB_MS);
     setInterval(probeNewerHost, 8000);
+    setInterval(() => { if (isHost && S && !S.closed && S.phase === 'results' && S.revealedAt && Date.now() - S.revealedAt > RESULTS_TTL) closeRoom('auto'); }, 15000);
   }
   startHostPeer(ep, how);
 }
@@ -667,6 +724,7 @@ function tryHost(ep){
   c.on('error', () => {});
 }
 function adoptHost(c){
+  rejoinMode = null;
   hostConn = c; scanConns = scanConns.filter(x => x !== c); stopScan();
   lastHostMsg = Date.now(); migrating = null; clearTimeout(claimTimer);
   setConn(true, 'Connected');
@@ -675,7 +733,9 @@ function adoptHost(c){
 async function onHostData(m){
   if (!m || isHost) return;
   lastHostMsg = Date.now();
+  if (m.t === 'closed'){ closeLocal(S && S.code, m.why); return; }
   if (m.t === 'state'){
+    if (m.s.closed){ closeLocal(m.s.code, m.s.closed.why); return; }
     if (S && m.s.code === S.code && (m.s.ep || 0) < (S.ep || 0)) return;     // an outdated host
     if (!ED || ED.id !== m.s.edition) await loadEdition(m.s.edition);
     const prevHost = S && S.host;
@@ -690,6 +750,7 @@ async function onHostData(m){
   else if (m.t === 'takeHost') becomeHost(m.ep, 'transfer');
 }
 function beginMigration(){
+  if (S.closed || closing || store.get(K.closed, {})[S.code]) return;
   const E = S.ep || 0, old = S.host;
   const others = Object.entries(S.people).filter(([k, p]) => k !== cid && k !== old && p.online !== false);
   const L = others.concat(S.people[cid] ? [[cid, S.people[cid]]] : [])
@@ -709,6 +770,11 @@ function beginMigration(){
 setInterval(() => {      // host-loss detector
   if (isHost || !S || !peer || !peer.open || !document.body.dataset.inroom || migrating) return;
   if (Date.now() - lastHostMsg < HOST_LOST_MS) return;
+  if (rejoinMode){
+    // came back from a saved copy and nobody is hosting: the room is gone (closed, or everyone left).
+    // Only the host's own copy of an unfinished room, saved in the last 2 minutes, may reopen it (a lone host reloading).
+    if (!rejoinMode.wasHost || Date.now() - rejoinMode.savedAt > 120000 || S.phase === 'results' || S.closed){ closeLocal(S.code, 'gone'); return; }
+  }
   beginMigration();
 }, 500);
 function send(m){
@@ -717,6 +783,8 @@ function send(m){
   else if (m.t !== 'voice') toast('Not connected to the host right now – reconnecting…');
 }
 function rejoinRoom(saved, name){
+  if (roomIsOver(saved)){ closeLocal(saved.S && saved.S.code, 'gone'); return; }
+  rejoinMode = { savedAt: saved.savedAt || 0, wasHost: saved.S.host === cid };
   myName = name; S = saved.S; joinCode = S.code; recvAt = Date.now();
   if (S.cur && S.cur.status === 'bidding' && !S.cur.paused){ S.cur.paused = true; S.cur.mig = true; S.cur.left = Math.max(S.cur.left || 0, 8000); }
   enterRoom(); render(S); setConn(false, 'Reconnecting to the room…');
@@ -827,13 +895,13 @@ function render(s){
 function renderHostBar(s){
   const el = $('hostBar'); if (!el) return;
   const others = Object.entries(s.people).filter(([k, p]) => k !== cid && p.online !== false);
-  if (!isHost || s.host !== cid || !others.length){ el.classList.add('hidden'); el._k = ''; return; }
+  if (!isHost || s.host !== cid){ el.classList.add('hidden'); el._k = ''; return; }
   const back = s.orig && s.orig !== cid && s.people[s.orig] && s.people[s.orig].online !== false;
   const key = JSON.stringify([others.map(o => [o[0], o[1].name]), back]);
   el.classList.remove('hidden');
   if (el._k === key) return; el._k = key;
   el.innerHTML = (back ? `<span>👋 ${esc(s.people[s.orig].name)} created this room and is back.</span><button class="btn small primary" data-act="givehost" data-to="${esc(s.orig)}">Transfer host to ${esc(s.people[s.orig].name)}</button>` : '<span>👑 You are the host</span>') +
-    `<span class="hb-make"><select id="hHostTo" aria-label="Player to make host">${others.map(([k, p]) => `<option value="${esc(k)}">${esc(p.name)}${p.team ? ' · ' + p.team : ''}</option>`).join('')}</select><button class="btn small ghost" data-act="makehost">Make host</button></span>`;
+    (others.length ? `<span class="hb-make"><select id="hHostTo" aria-label="Player to make host">${others.map(([k, p]) => `<option value="${esc(k)}">${esc(p.name)}${p.team ? ' · ' + p.team : ''}</option>`).join('')}</select><button class="btn small ghost" data-act="makehost">Make host</button></span>` : '') + `<button class="btn small ghost danger" data-act="deleteroom">🗑 Delete room</button>`;
 }
 function renderLobby(s){
   $('lobbyCode').textContent = s.code;
@@ -1008,6 +1076,8 @@ function renderXI(s){
   $('btnBackAuction').classList.toggle('hidden', s.phase !== 'xi');
   $('btnReopen').classList.toggle('hidden', s.phase !== 'results');
   $('btnSim').classList.toggle('hidden', s.phase !== 'results');
+  $('resultsActions').classList.toggle('hidden', s.phase !== 'results');
+  $('btnCloseRoom').classList.toggle('hidden', !(isHost && s.phase === 'results'));
   const act = activeTeams(s);
   $('xiStatus').innerHTML = `<div class="xisw">${act.map(c => `<span class="xist ${s.xi[c] ? 'ok' : ''}" style="${teamBg(c)}">${c}${s.xi[c] ? ' ✓' : ' …'}</span>`).join('')}</div>` + (s.phase === 'xi' ? `<div class="muted small">${act.filter(c => s.xi[c]).length}/${act.length} teams have locked their XI. ${isHost ? 'Reveal the results when ready – teams that have not picked get the best valid XI automatically.' : 'The host reveals the results.'}</div>` : '');
   const pickCard = $('xiPick');
@@ -1068,12 +1138,49 @@ function renderComms(){
 let actx = null;
 function beep(f, d){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.value = .05; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch {} }
 
+// ---------- results export ----------
+function resultsData(s){
+  const meta = INDEX.editions.find(e => e.id === s.edition) || {};
+  const act = activeTeams(s);
+  const board = act.map(c => ({ team: c, owner: ownerName(c, s), sc: teamScore(c, s) })).sort((a, b) => (b.sc ? b.sc.total : 0) - (a.sc ? a.sc.total : 0));
+  return {
+    room: s.code, pool: meta.label || s.edition, mode: s.purseMode, savedAt: new Date().toISOString(),
+    leaderboard: board.map((b, i) => ({ rank: i + 1, team: b.team, owner: b.owner, points: b.sc ? b.sc.total : 0,
+      xi: b.sc ? b.sc.rows.map(r => ({ name: r.name, role: r.role, overseas: r.overseas, captain: r.mult === 2, viceCaptain: r.mult === 1.5, impact: !!r.imp, ptsPerMatch: r.fp.r, estimate: !!r.fp.e, points: r.pts })) : [] })),
+    teams: Object.fromEntries(act.map(c => [c, { owner: ownerName(c, s), purseLeftLakh: s.teams[c].purse, overseas: osCount(c, s), squadSize: squadCount(c, s),
+      players: squadOf(c, s).map(x => ({ name: x.name, role: x.role, overseas: x.overseas, how: x.how, priceLakh: x.price })) }])),
+    season: s.sim ? { totals: s.sim.tot, dayWins: s.sim.wins, mvp: s.sim.best } : null
+  };
+}
+function resultsText(s){
+  const d = resultsData(s), L = [];
+  L.push(`IPL Auction Room ${d.room} – ${d.pool} (${d.mode === 'fresh' ? 'fresh start' : 'real post-retention'})`, `Saved ${new Date().toLocaleString()}`, '');
+  L.push('FANTASY LEADERBOARD (points per match from the playing XI)');
+  d.leaderboard.forEach(b => L.push(`${b.rank}. ${b.team}${b.owner ? ' (' + b.owner + ')' : ''} – ${b.points} pts`));
+  if (d.leaderboard[0]) L.push('', `Winner: ${d.leaderboard[0].team}${d.leaderboard[0].owner ? ' – ' + d.leaderboard[0].owner : ''}`);
+  d.leaderboard.forEach(b => {
+    L.push('', `${b.team} playing XI – ${b.points} pts`);
+    b.xi.forEach(r => L.push(`  ${r.name}${r.overseas ? ' (OS)' : ''} ${r.role ? '[' + r.role.toLowerCase() + ']' : ''}${r.captain ? ' C ×2' : r.viceCaptain ? ' VC ×1.5' : r.impact ? ' Impact' : ''}: ${r.estimate ? '≈' : ''}${r.ptsPerMatch} pts/m → ${r.points}`));
+  });
+  if (d.season){ L.push('', 'SIMULATED SEASON (14 match days)'); Object.entries(d.season.totals).sort((a, b) => b[1] - a[1]).forEach(([c, v], i) => L.push(`${i + 1}. ${c} – ${v} pts, ${d.season.dayWins[c] || 0} top-scoring days, MVP ${d.season.mvp[c] ? d.season.mvp[c][0] + ' (' + d.season.mvp[c][1] + ')' : '-'}`)); }
+  L.push('', 'SQUADS');
+  Object.entries(d.teams).forEach(([c, t]) => {
+    L.push('', `${c}${t.owner ? ' (' + t.owner + ')' : ''} – ${t.squadSize} players, ${t.overseas} overseas, purse left ${fmt(t.purseLeftLakh)}`);
+    t.players.forEach(p => L.push(`  ${p.name}${p.overseas ? ' (OS)' : ''} – ${p.how}${p.priceLakh != null ? ' ' + fmt(p.priceLakh) : ''}`));
+  });
+  return L.join('\n') + '\n';
+}
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
 // ---------- wiring ----------
 async function init(){
   await loadIndex();
   $('inEdition').innerHTML = INDEX.editions.map(e => `<option value="${e.id}">${esc(e.label)}</option>`).join('');
   $('dataInfo').innerHTML = INDEX.editions.map(e => `<div><b>${esc(e.label)}</b><br>${esc(e.note)}</div>`).join('<hr style="border-color:#24346f">');
-  $('inName').value = store.get('ipl-name', '');
+  $('inName').value = store.get(K.name, '');
   const syncMode = () => {
     const e = INDEX.editions.find(x => x.id === $('inEdition').value);
     $('optReal').textContent = e.mega ? 'Real post-retention: retained players, real purses + RTM cards' : 'Real post-retention purses & squads';
@@ -1083,12 +1190,19 @@ async function init(){
   };
   $('inEdition').onchange = syncMode; syncMode();
   $('inPurseMode').onchange = () => $('freshPurseWrap').classList.toggle('hidden', $('inPurseMode').value !== 'fresh');
-  const saved = store.get('ipl-room', null);
-  const fresh = saved && saved.S && saved.S.code && Date.now() - saved.savedAt < 6 * 3600e3;
+  const saved = store.get(K.room, null);
+  const fresh = saved && !roomIsOver(saved);
+  const usp = new URLSearchParams(location.search);
+  if (usp.has('closed')){
+    const why = usp.get('why'), code = usp.get('closed');
+    setTimeout(() => toast(why === 'gone' ? `Room ${code} is no longer open – its saved copy was deleted` : 'Room closed and deleted'), 300);
+    $('homeMsg').textContent = why === 'gone' ? `Room ${code} is no longer open. Its saved copy was deleted from this device.` : `Room ${code} was closed and deleted from this device.`;
+    history.replaceState(null, '', location.pathname);
+  }
   if (fresh){ $('btnResume').classList.remove('hidden'); $('btnResume').textContent = `Rejoin room ${saved.S.code}`; }
   const qs = new URLSearchParams(location.search).get('room');
   if (qs) $('inCode').value = qs.toUpperCase();
-  const needName = () => { const n = $('inName').value.trim(); if (!n){ $('homeMsg').textContent = 'Enter your name first'; $('inName').focus(); return null; } store.set('ipl-name', n); return n; };
+  const needName = () => { const n = $('inName').value.trim(); if (!n){ $('homeMsg').textContent = 'Enter your name first'; $('inName').focus(); return null; } store.set(K.name, n); return n; };
   $('btnCreate').onclick = async () => {
     const n = needName(); if (!n) return;
     $('btnCreate').disabled = true; $('homeMsg').textContent = 'Opening room…';
@@ -1099,7 +1213,7 @@ async function init(){
     startPlayerPeer(() => { S.people[cid].peer = peer.id; becomeHost(0, 'create'); });
   };
   const doRejoin = async n => {
-    const sv = store.get('ipl-room', null); if (!sv || !sv.S) return;
+    const sv = store.get(K.room, null); if (!sv || !sv.S) return;
     $('homeMsg').textContent = 'Rejoining room ' + sv.S.code + '…';
     await loadEdition(sv.S.edition);
     rejoinRoom(sv, n);
@@ -1109,14 +1223,15 @@ async function init(){
     const n = needName(); if (!n) return;
     const code = $('inCode').value.trim().toUpperCase();
     if (code.length < 4){ $('homeMsg').textContent = 'Enter the room code'; return; }
-    const sv = store.get('ipl-room', null);
-    if (sv && sv.S && sv.S.code === code && Date.now() - sv.savedAt < 6 * 3600e3) return doRejoin(n);
+    const sv = store.get(K.room, null);
+    if (sv && sv.S && sv.S.code === code && !roomIsOver(sv)) return doRejoin(n);
+    if (store.get(K.closed, {})[code]){ $('homeMsg').textContent = `Room ${code} was closed and deleted.`; return; }
     $('btnJoin').disabled = true; $('homeMsg').textContent = 'Connecting to room ' + code + '…';
     myName = n; joinCode = code; S = null; isHost = false;
     startPlayerPeer(startScan);
   };
   // a reload inside a room (anyone, including the host) resumes it automatically
-  if (fresh && qs && qs.toUpperCase() === saved.S.code && store.get('ipl-name', '')){ doRejoin(store.get('ipl-name', '')); }
+  if (fresh && qs && qs.toUpperCase() === saved.S.code && store.get(K.name, '')){ doRejoin(store.get(K.name, '')); }
   $('teamPicker').onclick = e => {
     const el = e.target.closest('[data-team]'); if (!el) return;
     const code = el.dataset.team;
@@ -1141,6 +1256,7 @@ async function init(){
     if (act === 'noraise') send({ t: 'raise', amount: null });
     if (act === 'match-yes') send({ t: 'match', yes: true });
     if (act === 'match-no') send({ t: 'match', yes: false });
+    if (act === 'deleteroom' && confirm('Delete this room for everyone? The auction ends for all players and every saved copy is deleted. This cannot be undone.')) send({ t: 'closeRoom', why: 'deleted' });
     if (act === 'givehost') send({ t: 'makeHost', to: a.dataset.to });
     if (act === 'makehost'){ const sel = $('hHostTo'); if (sel && sel.value && confirm('Make ' + sel.options[sel.selectedIndex].text + ' the host?')) send({ t: 'makeHost', to: sel.value }); }
     if (act === 'accel') send({ t: 'accel', pids: [...document.querySelectorAll('.accp:checked')].map(x => x.value) });
@@ -1177,6 +1293,9 @@ async function init(){
   $('btnReveal').onclick = () => send({ t: 'reveal' });
   $('btnReopen').onclick = () => send({ t: 'reopenXI' });
   $('btnSim').onclick = () => send({ t: 'sim' });
+  $('btnSaveTxt').onclick = () => { if (S) download(`ipl-auction-${S.code}-results.txt`, resultsText(S), 'text/plain;charset=utf-8'); };
+  $('btnSaveJson').onclick = () => { if (S) download(`ipl-auction-${S.code}-results.json`, JSON.stringify(resultsData(S), null, 2), 'application/json'); };
+  $('btnCloseRoom').onclick = () => { if (confirm('Close the room for everyone? Make sure everyone has saved the results – the room and all saved copies are deleted.')) send({ t: 'closeRoom', why: 'closed' }); };
   $('btnBackAuction').onclick = () => { if (confirm('Go back to the auction (for example to run another accelerated round)?')) send({ t: 'backToAuction' }); };
   $('commsFab').onclick = () => { $('comms').classList.toggle('hidden'); $('commsFab').classList.remove('unread'); renderComms(); };
   $('commsClose').onclick = () => $('comms').classList.add('hidden');

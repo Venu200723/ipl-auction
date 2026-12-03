@@ -8,7 +8,7 @@
 <meta name="description" content="Free multiplayer IPL auction game: the real IPL 2025 mega auction list in real sets, RTM, overseas limits, fantasy points for your playing XI, and voice chat.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=6">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏏</text></svg>">
 </head>
 <body>
@@ -187,6 +187,12 @@
       <div class="row2"><button id="btnAutoXI" class="btn ghost">Auto-pick best XI</button><button id="btnLockXI" class="btn primary">Lock in my XI</button></div>
     </div>
     <div id="xiResults" class="card hidden"></div>
+    <div id="resultsActions" class="card hidden">
+      <b>💾 Save the results</b>
+      <p class="muted small">This room is finished. Save the results now: the room and every saved copy of it are deleted from all devices when the host closes it, or automatically 30 minutes after the results were revealed.</p>
+      <div class="row2"><button id="btnSaveTxt" class="btn primary">⬇ Save results (.txt)</button><button id="btnSaveJson" class="btn ghost">⬇ Save data (.json)</button></div>
+      <button id="btnCloseRoom" class="btn ghost danger hidden" style="margin-top:8px">🔒 Close &amp; delete room for everyone</button>
+    </div>
   </section>
 
   <footer class="foot muted small">
@@ -204,6 +210,6 @@
 </div>
 <div id="toast" class="toast hidden"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

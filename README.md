@@ -24,6 +24,22 @@ The room does not depend on the host. Every player's browser keeps a full copy o
 
 When the original host comes back (open the room link again, or **Rejoin room** on the home screen) they rejoin as a normal player with their franchise, and the current host gets a **Transfer host** button to hand host back. The host can also hand over at any time with **Make host** in the bar at the top. Reloading the page in a room (anyone, including the host) rejoins automatically. If everyone left, the first person to come back with **Rejoin room** reopens the room from their saved copy.
 
+### Where rooms are stored / privacy
+There is no server and no account. A room exists only while players have it open: the host's browser runs it, and the game data travels directly between players' browsers (WebRTC). The free PeerJS signalling server only helps browsers find each other by room code; it never sees the game.
+
+So that the room survives the host leaving or a page reload, **each player's browser keeps a copy of the room in its own localStorage** (only on that device). Everything the app stores is under the `iplauc:` prefix:
+
+| Key | What it holds | When it is deleted |
+|---|---|---|
+| `iplauc:room` | your copy of the room you are in (players, teams, purses, squads, log, chat) | when the room is closed or deleted, 30 minutes after the results are revealed, or when it is more than 24 hours old |
+| `iplauc:device` | a random id for your seat in a room | replaced by a new random id whenever a room closes |
+| `iplauc:name` | the name you typed last time | kept, so you don't retype it (clear site data to remove it) |
+| `iplauc:closed` | the codes of rooms closed in the last 24 hours (no game data) | after 24 hours |
+
+**Finishing a room:** after the fantasy results are revealed, every player can **Save results** as a text file or JSON (leaderboard, playing XIs, squads with prices, purses left, season simulation). Then the host taps **Close & delete room for everyone**. If nobody does, the host's browser closes the room automatically 30 minutes after the results. Every connected player's copy is deleted, voice and connections are shut down, and everyone goes back to the home screen ("Room closed and deleted"). The host can also **🗑 Delete room** at any time, even mid-auction, from the bar at the top (with a confirmation).
+
+A player who was offline when the room closed still has an old copy. When they open the room again, nobody is hosting it, so the copy is treated as gone and deleted. Only the host's own copy, saved in the last 2 minutes, can reopen a room (for a host who is alone and reloads the page). A closed room carries a "closed" marker, so it is never elected a new host or reopened. On every start the app also deletes room copies older than 24 hours, finished or closed rooms, and any leftover keys from older versions.
+
 ### Host tools
 The host's **Host tools** tab can: set any team's purse (and RTM cards); add any not-yet-sold player to any team at a chosen price (optionally deducting it from the purse); remove a player (bought or retained) from a team with an optional refund – a removed bought player goes back into the unsold pool; reassign a sold player to another team (optionally moving the money too); change a not-yet-sold player's base price or set (he moves to that set in the order); and undo the last sale (money refunded, RTM card restored, and the player comes back on the block next). Every change is synced to everyone instantly and written to the Log tab as "🛠 Host: …".
 
