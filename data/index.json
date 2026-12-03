@@ -1,0 +1,16 @@
+{
+ "editions": [
+  {
+   "id": "2027",
+   "file": "ipl2027.json",
+   "label": "IPL 2027 auction (latest) – 81 registered players with reported base prices",
+   "note": "Real retained squads and official remaining purses after the 17 Nov 2026 retentions. Base prices are as reported by the media from the 1,220-player register; the official final list and sets come out on 4 Dec 2026, so the sets here are arranged by us in the IPL style. 42 players have photos."
+  },
+  {
+   "id": "2026",
+   "file": "ipl2026.json",
+   "label": "IPL 2026 auction (official list) – 369 players with official sets",
+   "note": "The complete official BCCI auction list for the 16 Dec 2025 auction: official sets, roles and base prices, and the real purses after the 2026 retentions. 64 players have photos."
+  }
+ ]
+}

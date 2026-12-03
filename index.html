@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1437">
+<title>IPL Auction Room – play the auction with friends</title>
+<meta name="description" content="Free multiplayer IPL auction game. Create a room, invite friends, bid live on real auction players with real base prices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏏</text></svg>">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">🏏 <span>IPL</span> Auction Room</div>
+    <div id="roomBadge" class="room-badge hidden"></div>
+    <div id="connBadge" class="conn hidden"></div>
+  </header>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen">
+    <div class="hero">
+      <h1>Run your own <span class="gold">IPL Auction</span></h1>
+      <p>Create a room, share the code, and bid live against your friends on real auction players with their real base prices.</p>
+    </div>
+    <div class="card form">
+      <label>Your name<input id="inName" maxlength="20" placeholder="e.g. Venu"></label>
+      <div class="split">
+        <div class="pane">
+          <h3>Create a room</h3>
+          <label>Player pool
+            <select id="inEdition"></select>
+          </label>
+          <label>Purse
+            <select id="inPurseMode">
+              <option value="real">Real post-retention purses &amp; squads</option>
+              <option value="fresh">Fresh start: empty squads, equal purse</option>
+            </select>
+          </label>
+          <label id="freshPurseWrap" class="hidden">Equal purse (₹ crore)<input id="inFreshPurse" type="number" min="10" max="200" step="5" value="120"></label>
+          <label>Bid timer (seconds)<input id="inTimer" type="number" min="5" max="60" value="15"></label>
+          <button id="btnCreate" class="btn primary">Create room</button>
+          <button id="btnResume" class="btn ghost hidden">Resume my last room</button>
+        </div>
+        <div class="pane">
+          <h3>Join a room</h3>
+          <label>Room code<input id="inCode" maxlength="6" placeholder="ABCDE" autocapitalize="characters"></label>
+          <button id="btnJoin" class="btn primary">Join room</button>
+        </div>
+      </div>
+      <p id="homeMsg" class="msg"></p>
+    </div>
+    <div id="dataInfo" class="card small muted"></div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="screen hidden">
+    <div class="card">
+      <div class="lobby-head">
+        <div>
+          <div class="muted small">Room code</div>
+          <div id="lobbyCode" class="code"></div>
+        </div>
+        <div class="lobby-actions">
+          <button id="btnCopy" class="btn ghost">Copy invite link</button>
+          <button id="btnShare" class="btn ghost hidden">Share</button>
+        </div>
+      </div>
+      <p class="muted small" id="lobbyEdition"></p>
+    </div>
+    <div class="card">
+      <h3>Pick your franchise</h3>
+      <div id="teamPicker" class="team-grid"></div>
+    </div>
+    <div class="card">
+      <h3>Players in the room</h3>
+      <ul id="peopleList" class="people"></ul>
+      <div id="hostLobby" class="hidden">
+        <button id="btnStart" class="btn primary big">Start auction</button>
+        <p class="muted small">Only teams picked by someone take part. You can start once everyone has a team.</p>
+      </div>
+      <p id="guestWait" class="muted hidden">Waiting for the host to start…</p>
+    </div>
+  </section>
+
+  <!-- AUCTION -->
+  <section id="screen-auction" class="screen hidden">
+    <div class="auction-layout">
+      <div class="stage card">
+        <div class="set-line"><span id="setLabel"></span><span id="progressLabel" class="muted"></span></div>
+        <div class="block">
+        <div class="player">
+          <div class="photo-wrap"><img id="pImg" alt=""><div id="pInit" class="initials"></div></div>
+          <div class="pinfo">
+            <div id="pName" class="pname"></div>
+            <div id="pMeta" class="pmeta"></div>
+            <div id="pTags" class="tags"></div>
+            <div class="base">Base price <b id="pBase"></b></div>
+          </div>
+        </div>
+        <div class="bidbox">
+          <div class="timer"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="track"/><circle id="timerArc" cx="22" cy="22" r="19" class="arc"/></svg><span id="timerTxt"></span></div>
+          <div class="curbid">
+            <div class="muted small" id="bidLabel">Current bid</div>
+            <div id="curBid" class="amount"></div>
+            <div id="curTeam" class="leader"></div>
+          </div>
+        </div>
+        <div id="banner" class="banner hidden"></div>
+        </div>
+        <button id="btnBid" class="btn bid">Bid</button>
+        <div id="bidHint" class="muted small center"></div>
+        <div id="hostCtrls" class="host-ctrls hidden">
+          <button id="btnPause" class="btn ghost">Pause</button>
+          <button id="btnHammer" class="btn ghost">Sold now</button>
+          <button id="btnUnsold" class="btn ghost">Unsold / skip</button>
+          <button id="btnNext" class="btn ghost">Next player</button>
+          <label class="chk"><input type="checkbox" id="chkAuto" checked> Auto next</label>
+          <button id="btnReauction" class="btn ghost">Bring back unsold</button>
+          <button id="btnEnd" class="btn danger">End auction</button>
+        </div>
+      </div>
+      <div class="side">
+        <div id="teamStrip" class="team-strip"></div>
+        <div class="tabs">
+          <button data-tab="squads" class="active">Squads</button>
+          <button data-tab="log">Live log</button>
+          <button data-tab="upcoming">Up next</button>
+          <button data-tab="sold">Sold / unsold</button>
+        </div>
+        <div id="tab-squads" class="tab card"></div>
+        <div id="tab-log" class="tab card hidden"></div>
+        <div id="tab-upcoming" class="tab card hidden"></div>
+        <div id="tab-sold" class="tab card hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot muted small">
+    Fan-made game, not affiliated with the BCCI or IPL. Player data from official IPL lists and media reports; photos from Wikimedia Commons via Wikipedia. <a href="https://github.com/Venu200723/ipl-auction#data-sources" target="_blank" rel="noopener">Sources</a>
+  </footer>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,942 @@
+{
+ "CSK": [
+  {
+   "name": "Akeal Hosein",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Anshul Kamboj",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Ayush Mhatre",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Dewald Brevis",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Gurjapneet Singh",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Jack Edwards",
+   "overseas": true,
+   "traded": true
+  },
+  {
+   "name": "Jamie Overton",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Kartik Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Liam Livingstone",
+   "overseas": true,
+   "traded": true
+  },
+  {
+   "name": "Mukesh Choudhary",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Noor Ahmad",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Rahul Chahar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Ramakrishna Ghosh",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Ruturaj Gaikwad",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Sanju Samson",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Sarfaraz Khan",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Shivam Dube",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Shreyas Gopal",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Urvil Patel",
+   "overseas": false,
+   "traded": false
+  }
+ ],
+ "DC": [
+  {
+   "name": "Ashutosh Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Auqib Dar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Axar Patel",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "David Miller",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "KL Rahul",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Kyle Jamieson",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Lungisani Ngidi",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Madhav Tiwari",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Mukesh Kumar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Prithvi Shaw",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Rishabh Pant",
+   "overseas": false,
+   "traded": true
+  },
+  {
+   "name": "Sameer Rizvi",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Tripurana Vijay",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Tristan Stubbs",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Vipraj Nigam",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Zeeshan Ansari",
+   "overseas": false,
+   "traded": true
+  }
+ ],
+ "GT": [
+  {
+   "name": "Anuj Rawat",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Ashok Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Glenn Phillips",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Gurnoor Singh Brar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Harshal Patel",
+   "overseas": false,
+   "traded": true
+  },
+  {
+   "name": "Jason Holder",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Jayant Yadav",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Jos Buttler",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Kagiso Rabada",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Kumar Kushagra",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Manav Suthar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Mohammad Siraj",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Mohd. Arshad Khan",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Nishant Sindhu",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Prasidh Krishna",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "R. Sai Kishore",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Rahul Tewatia",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Rashid Khan",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Sai Sudharsan",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Shubman Gill",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Tom Banton",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Washington Sundar",
+   "overseas": false,
+   "traded": false
+  }
+ ],
+ "KKR": [
+  {
+   "name": "Angkrish Raghuvanshi",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Anukul Roy",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Cameron Green",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Finn Allen",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Harshit Rana",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Kartik Tyagi",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Manish Pandey",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Prashant Solanki",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Ramandeep Singh",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Rinku Singh",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Rovman Powell",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Sarthak Ranjan",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Saurabh Dubey",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Sunil Narine",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Tim Seifert",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Vaibhav Arora",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Varun Chakaravarthy",
+   "overseas": false,
+   "traded": false
+  }
+ ],
+ "LSG": [
+  {
+   "name": "Abdul Samad",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Aiden Markram",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Akash Singh",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Akshat Raghuwanshi",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Arjun Tendulkar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Arshin Kulkarni",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Ayush Badoni",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Digvesh Rathi",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Josh Inglis",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Kuldeep Yadav",
+   "overseas": false,
+   "traded": true
+  },
+  {
+   "name": "Mayank Yadav",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Mitchell Marsh",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Mohsin Khan",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Mukul Choudhary",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Nicholas Pooran",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Prince Yadav",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Sam Curran",
+   "overseas": true,
+   "traded": true
+  },
+  {
+   "name": "Shahbaz Ahmed",
+   "overseas": false,
+   "traded": false
+  }
+ ],
+ "MI": [
+  {
+   "name": "Arshdeep Singh",
+   "overseas": false,
+   "traded": true
+  },
+  {
+   "name": "Ashwani Kumar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Corbin Bosch",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Jasprit Bumrah",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Mitchell Santner",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Naman Dhir",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Quinton de Kock",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Raghu Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Raj Angad Bawa",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Rohit Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Ryan Rickelton",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Shardul Thakur",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Sherfane Rutherford",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Suryakumar Yadav",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Tilak Varma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Will Jacks",
+   "overseas": true,
+   "traded": false
+  }
+ ],
+ "PBKS": [
+  {
+   "name": "Azmatullah Omarzai",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Ben Dwarshuis",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Cooper Connolly",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Hardik Pandya",
+   "overseas": false,
+   "traded": true
+  },
+  {
+   "name": "Harnoor Pannu",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Harpreet Brar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Marco Jansen",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Marcus Stoinis",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Musheer Khan",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Prabhsimran Singh",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Priyansh Arya",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Shashank Singh",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Shreyas Iyer",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Suryansh Shedge",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Vishnu Vinod",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Vyshak Vijaykumar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Xavier Bartlett",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Yash Thakur",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Yuzvendra Chahal",
+   "overseas": false,
+   "traded": false
+  }
+ ],
+ "RR": [
+  {
+   "name": "Aman Rao Perala",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Brijesh Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Dasun Shanaka",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Dhruv Jurel",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Donovan Ferreira",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Jofra Archer",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Lhuan-dre Pretorius",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Manimaran Siddharth",
+   "overseas": false,
+   "traded": true
+  },
+  {
+   "name": "Mohammed Shami",
+   "overseas": false,
+   "traded": true
+  },
+  {
+   "name": "Nandre Burger",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Ravi Bishnoi",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Ravindra Jadeja",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Riyan Parag",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Sandeep Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Shubham Dubey",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Sushant Mishra",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Vaibhav Sooryavanshi",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Yash Raj Punja",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Yashasvi Jaiswal",
+   "overseas": false,
+   "traded": false
+  }
+ ],
+ "RCB": [
+  {
+   "name": "Abhinandan Singh",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Bhuvneshwar Kumar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Devdutt Padikkal",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Jacob Duffy",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Jitesh Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Jordan Cox",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Josh Hazlewood",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Kanishk Chouhan",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Krunal Pandya",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Nuwan Thushara",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Phil Salt",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Rajat Patidar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Rasikh Dar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Romario Shepherd",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Suyash Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Tim David",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Venkatesh Iyer",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Vicky Ostwal",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Virat Kohli",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Yash Dayal",
+   "overseas": false,
+   "traded": false
+  }
+ ],
+ "SRH": [
+  {
+   "name": "Abhishek Sharma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Aniket Verma",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Brydon Carse",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Eshan Malinga",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Harsh Dubey",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Heinrich Klaasen",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Ishan Kishan",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Khaleel Ahmed",
+   "overseas": false,
+   "traded": true
+  },
+  {
+   "name": "Krains Fuletra",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Nathan Ellis",
+   "overseas": true,
+   "traded": true
+  },
+  {
+   "name": "Nitish Kumar Reddy",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Pat Cummins",
+   "overseas": true,
+   "traded": false
+  },
+  {
+   "name": "Praful Hinge",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Sakib Hussain",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Salil Arora",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Shivang Kumar",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "Smaran Ravichandran",
+   "overseas": false,
+   "traded": false
+  },
+  {
+   "name": "T. Natarajan",
+   "overseas": false,
+   "traded": true
+  }
+ ]
+}

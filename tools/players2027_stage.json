@@ -1,0 +1,622 @@
+[
+ {
+  "name": "Avesh Khan",
+  "country": "India",
+  "base": 200
+ },
+ {
+  "name": "Deepak Chahar",
+  "country": "India",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Leg Spin",
+  "match26": "Rahul Chahar"
+ },
+ {
+  "name": "Ben Stokes",
+  "country": "England",
+  "base": 200
+ },
+ {
+  "name": "Fazalhaq Farooqi",
+  "country": "Afghanistan",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "LEFT ARM Fast Medium",
+  "match26": "Fazalhaq Farooqi"
+ },
+ {
+  "name": "Mujeeb Ur Rahman",
+  "country": "Afghanistan",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Off Spin",
+  "match26": "Mujeeb Rahman"
+ },
+ {
+  "name": "Rahmanullah Gurbaz",
+  "country": "Afghanistan",
+  "base": 200,
+  "role": "WICKETKEEPER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "",
+  "match26": "Rahmanullah Gurbaz"
+ },
+ {
+  "name": "David Warner",
+  "country": "Australia",
+  "base": 200
+ },
+ {
+  "name": "Jake Fraser-McGurk",
+  "country": "Australia",
+  "base": 200,
+  "role": "BATTER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "",
+  "match26": "Jake Fraser-McGurk"
+ },
+ {
+  "name": "Jhye Richardson",
+  "country": "Australia",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Jhye Richardson"
+ },
+ {
+  "name": "Mahli Beardman",
+  "country": "Australia",
+  "base": 200
+ },
+ {
+  "name": "Spencer Johnson",
+  "country": "Australia",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "LHB",
+  "bowl": "LEFT ARM Fast",
+  "match26": "Spencer Johnson"
+ },
+ {
+  "name": "Jonny Bairstow",
+  "country": "England",
+  "base": 200,
+  "role": "WICKETKEEPER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "",
+  "match26": "Jonny Bairstow"
+ },
+ {
+  "name": "Sam Billings",
+  "country": "England",
+  "base": 200
+ },
+ {
+  "name": "Sonny Baker",
+  "country": "England",
+  "base": 200
+ },
+ {
+  "name": "Tom Curran",
+  "country": "England",
+  "base": 200,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Tom Curran"
+ },
+ {
+  "name": "Adam Milne",
+  "country": "New Zealand",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Adam Milne"
+ },
+ {
+  "name": "Ben Sears",
+  "country": "New Zealand",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Ben Sears"
+ },
+ {
+  "name": "Bevon Jacobs",
+  "country": "New Zealand",
+  "base": 200,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Medium",
+  "match26": "Bevon-John Jacobs"
+ },
+ {
+  "name": "Daryl Mitchell",
+  "country": "New Zealand",
+  "base": 200,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Medium",
+  "match26": "Daryl Mitchell"
+ },
+ {
+  "name": "Devon Conway",
+  "country": "New Zealand",
+  "base": 200,
+  "role": "BATTER",
+  "status26": "Capped",
+  "bat": "LHB",
+  "bowl": "",
+  "match26": "Devon Conway"
+ },
+ {
+  "name": "Rachin Ravindra",
+  "country": "New Zealand",
+  "base": 200,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "LHB",
+  "bowl": "LEFT ARM Slow Orthodox",
+  "match26": "Rachin Ravindra"
+ },
+ {
+  "name": "Trent Boult",
+  "country": "New Zealand",
+  "base": 200
+ },
+ {
+  "name": "Will O'Rourke",
+  "country": "New Zealand",
+  "base": 200
+ },
+ {
+  "name": "Anrich Nortje",
+  "country": "South Africa",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Anrich Nortje"
+ },
+ {
+  "name": "Gerald Coetzee",
+  "country": "South Africa",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Gerald Coetzee"
+ },
+ {
+  "name": "Matheesha Pathirana",
+  "country": "Sri Lanka",
+  "base": 200,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Matheesha Pathirana"
+ },
+ {
+  "name": "Wanindu Hasaranga",
+  "country": "Sri Lanka",
+  "base": 200,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Leg Spin",
+  "match26": "Wanindu Hasaranga"
+ },
+ {
+  "name": "Shai Hope",
+  "country": "West Indies",
+  "base": 200,
+  "role": "WICKETKEEPER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "",
+  "match26": "Shai Hope"
+ },
+ {
+  "name": "Shimron Hetmyer",
+  "country": "West Indies",
+  "base": 200
+ },
+ {
+  "name": "Allah Mohammad Ghazanfar",
+  "country": "Afghanistan",
+  "base": 150
+ },
+ {
+  "name": "Daniel Sams",
+  "country": "Australia",
+  "base": 150,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "LEFT ARM Fast Medium",
+  "match26": "Daniel Sams"
+ },
+ {
+  "name": "Riley Meredith",
+  "country": "Australia",
+  "base": 150,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Riley Meredith"
+ },
+ {
+  "name": "David Wiese",
+  "country": "Namibia",
+  "base": 150
+ },
+ {
+  "name": "Rassie van der Dussen",
+  "country": "South Africa",
+  "base": 150
+ },
+ {
+  "name": "Jayden Seales",
+  "country": "West Indies",
+  "base": 150
+ },
+ {
+  "name": "Keemo Paul",
+  "country": "West Indies",
+  "base": 150
+ },
+ {
+  "name": "Ashton Agar",
+  "country": "Australia",
+  "base": 125,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Wesley Agar"
+ },
+ {
+  "name": "Billy Stanlake",
+  "country": "Australia",
+  "base": 125,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Billy Stanlake"
+ },
+ {
+  "name": "Kyle Mayers",
+  "country": "West Indies",
+  "base": 125,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "LHB",
+  "bowl": "RIGHT ARM Fast Medium",
+  "match26": "Kyle Mayers"
+ },
+ {
+  "name": "Matthew Forde",
+  "country": "West Indies",
+  "base": 125
+ },
+ {
+  "name": "Gulbadin Naib",
+  "country": "Afghanistan",
+  "base": 100,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Medium",
+  "match26": "Gulbadin Naib"
+ },
+ {
+  "name": "Ibrahim Zadran",
+  "country": "Afghanistan",
+  "base": 100,
+  "role": "BOWLER",
+  "status26": "Uncapped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Off Spin",
+  "match26": "Wahidullah Zadran"
+ },
+ {
+  "name": "Mohammad Nabi",
+  "country": "Afghanistan",
+  "base": 100
+ },
+ {
+  "name": "Chris Lynn",
+  "country": "Australia",
+  "base": 100
+ },
+ {
+  "name": "Matthew Kuhnemann",
+  "country": "Australia",
+  "base": 100
+ },
+ {
+  "name": "Nikhil Chaudhary",
+  "country": "Australia",
+  "base": 100,
+  "role": "ALL-ROUNDER",
+  "status26": "Uncapped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Leg Spin",
+  "match26": "Nikhil Chaudhary"
+ },
+ {
+  "name": "Scott Boland",
+  "country": "Australia",
+  "base": 100
+ },
+ {
+  "name": "Rishad Hossain",
+  "country": "Bangladesh",
+  "base": 100,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Leg Spin",
+  "match26": "Rishad Hossain"
+ },
+ {
+  "name": "Tymal Mills",
+  "country": "England",
+  "base": 100
+ },
+ {
+  "name": "Akash Deep",
+  "country": "India",
+  "base": 100,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Akash Deep"
+ },
+ {
+  "name": "Jaydev Unadkat",
+  "country": "India",
+  "base": 100
+ },
+ {
+  "name": "Tushar Deshpande",
+  "country": "India",
+  "base": 100
+ },
+ {
+  "name": "Umesh Yadav",
+  "country": "India",
+  "base": 100,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast Medium",
+  "match26": "Umesh Yadav"
+ },
+ {
+  "name": "Blair Tickner",
+  "country": "New Zealand",
+  "base": 100
+ },
+ {
+  "name": "Matthew Fisher",
+  "country": "New Zealand",
+  "base": 100
+ },
+ {
+  "name": "Nathan Smith",
+  "country": "New Zealand",
+  "base": 100,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast Medium",
+  "match26": "Nathan Smith"
+ },
+ {
+  "name": "Zak Foulkes",
+  "country": "New Zealand",
+  "base": 100,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast Medium",
+  "match26": "Zak Foulkes"
+ },
+ {
+  "name": "Duan Jansen",
+  "country": "South Africa",
+  "base": 100
+ },
+ {
+  "name": "Marques Ackerman",
+  "country": "South Africa",
+  "base": 100
+ },
+ {
+  "name": "Matthew Breetzke",
+  "country": "South Africa",
+  "base": 100
+ },
+ {
+  "name": "Ottneil Baartman",
+  "country": "South Africa",
+  "base": 100
+ },
+ {
+  "name": "Charith Asalanka",
+  "country": "Sri Lanka",
+  "base": 100,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "LHB",
+  "bowl": "RIGHT ARM Off Spin",
+  "match26": "Charith Asalanka"
+ },
+ {
+  "name": "Dushmantha Chameera",
+  "country": "Sri Lanka",
+  "base": 100
+ },
+ {
+  "name": "Kusal Mendis",
+  "country": "Sri Lanka",
+  "base": 100,
+  "role": "WICKETKEEPER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "",
+  "match26": "Kusal Mendis"
+ },
+ {
+  "name": "Maheesh Theekshana",
+  "country": "Sri Lanka",
+  "base": 100,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Off Spin",
+  "match26": "Maheesh Theekshana"
+ },
+ {
+  "name": "Sonal Dinusha",
+  "country": "Sri Lanka",
+  "base": 100
+ },
+ {
+  "name": "Andre Fletcher",
+  "country": "West Indies",
+  "base": 100
+ },
+ {
+  "name": "John Campbell",
+  "country": "West Indies",
+  "base": 100
+ },
+ {
+  "name": "Newman Nyamhuri",
+  "country": "Zimbabwe",
+  "base": 100
+ },
+ {
+  "name": "Deepak Hooda",
+  "country": "India",
+  "base": 75,
+  "role": "ALL-ROUNDER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Off Spin",
+  "match26": "Deepak Hooda"
+ },
+ {
+  "name": "Karun Nair",
+  "country": "India",
+  "base": 75,
+  "role": "BOWLER",
+  "status26": "Uncapped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Srihari Nair"
+ },
+ {
+  "name": "Kuldeep Sen",
+  "country": "India",
+  "base": 75,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast",
+  "match26": "Kuldeep Sen"
+ },
+ {
+  "name": "Mayank Agarwal",
+  "country": "India",
+  "base": 75
+ },
+ {
+  "name": "Rahul Tripathi",
+  "country": "India",
+  "base": 75,
+  "role": "BATTER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Medium",
+  "match26": "Rahul Tripathi"
+ },
+ {
+  "name": "Saransh Jain",
+  "country": "India",
+  "base": 75,
+  "role": "ALL-ROUNDER",
+  "status26": "Uncapped",
+  "bat": "LHB",
+  "bowl": "RIGHT ARM Off Spin",
+  "match26": "Saransh Jain"
+ },
+ {
+  "name": "Shivam Mavi",
+  "country": "India",
+  "base": 75,
+  "role": "BOWLER",
+  "status26": "Capped",
+  "bat": "RHB",
+  "bowl": "RIGHT ARM Fast Medium",
+  "match26": "Shivam Mavi"
+ },
+ {
+  "name": "Umran Malik",
+  "country": "India",
+  "base": 75
+ },
+ {
+  "name": "Aaryavir Sehwag",
+  "country": "India",
+  "base": 30
+ },
+ {
+  "name": "Mohit Ulva",
+  "country": "India",
+  "base": 30
+ },
+ {
+  "name": "Kavyan Patel",
+  "country": "India",
+  "base": 30
+ },
+ {
+  "name": "Lloyd Pope",
+  "country": "Australia",
+  "base": 30
+ },
+ {
+  "name": "Benjamin Ito-Davis",
+  "country": "Japan",
+  "base": 30
+ }
+]
