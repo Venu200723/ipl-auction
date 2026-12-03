@@ -347,7 +347,7 @@ function renderAuction(s){
   btn.textContent = `Bid ${fmt(amt)}`; btn.classList.remove('leading');
   let why = null;
   if (!mine) why = 'You are watching. Pick a free franchise in the lobby to bid.';
-  else if (c.status !== 'bidding') why = c.status === 'sold' ? 'Next player coming up…' : 'Next player coming up…';
+  else if (c.status !== 'bidding'){ why = 'Next player coming up…'; btn.textContent = c.status === 'sold' ? `Sold to ${c.team}` : 'Unsold'; }
   else if (c.paused) why = 'Paused';
   else if (c.team === mine){ why = 'You have the highest bid'; btn.classList.add('leading'); btn.textContent = `Leading at ${fmt(c.bid)}`; }
   else why = cannotBid(mine, p, amt);
