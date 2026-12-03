@@ -109,3 +109,9 @@ table.lb{width:100%;border-collapse:collapse;margin:8px 0}table.lb th,table.lb t
 .chatlog{flex:1;overflow:auto;min-height:120px;max-height:34vh;border-top:1px solid var(--line);padding-top:6px}.cm{font-size:.84rem;padding:3px 0;word-wrap:break-word}
 .chatform{display:flex;gap:6px;margin-top:6px}.chatform input{margin:0;padding:10px}.chatform .btn{width:auto;margin:0}
 @media(max-width:520px){.comms{bottom:70px;max-height:75vh}.row2{flex-wrap:wrap}.row2 .btn{flex:1}}
+
+/* v4: host bar */
+.hostbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px auto 0;max-width:1100px;padding:8px 12px;border-radius:12px;background:rgba(255,196,0,.10);border:1px solid rgba(255,196,0,.35);font-size:.9rem}
+.hostbar .hb-make{display:inline-flex;gap:6px;align-items:center}
+.hostbar select{max-width:170px;padding:6px 8px;border-radius:8px;background:#0e1a3d;color:#fff;border:1px solid #2b3d7a}
+.btn.small{padding:6px 10px;font-size:.85rem;width:auto}

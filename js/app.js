@@ -100,8 +100,17 @@ function hostHandle(from, m){
   const person = S.people[from];
   if (m.t === 'hello'){
     const name = String(m.name || 'Player').slice(0, 20);
-    if (!person){ S.people[from] = { name, team: null, online: true, peer: m.peer || null }; addLog(`👋 ${name} joined`); }
-    else { person.name = name; person.online = true; if (m.peer) person.peer = m.peer; }
+    let me = person;
+    if (!me){   // same name as an offline player (e.g. a new browser): give them their seat back
+      const k0 = Object.keys(S.people).find(k => k !== cid && S.people[k].online === false && S.people[k].name.toLowerCase() === name.toLowerCase());
+      if (k0){ me = S.people[from] = S.people[k0]; delete S.people[k0]; if (S.orig === k0) S.orig = from; delete conns[k0]; }
+    }
+    if (!me){ S.jn = (S.jn || 0) + 1; S.people[from] = { name, team: null, online: true, peer: m.peer || null, j: S.jn, voice: !!m.voice, muted: !!m.muted }; addLog(`👋 ${name} joined`); }
+    else {
+      const was = me.online; me.name = name; me.online = true; if (m.peer) me.peer = m.peer;
+      if ('voice' in m){ me.voice = !!m.voice; me.muted = !!m.muted; }
+      if (was === false && from === S.orig) addLog(`👋 ${name} (who created the room) is back`);
+    }
     return commit();
   }
   if (!person) return;
@@ -138,6 +147,7 @@ function hostHandle(from, m){
   if (m.t === 'xi') return xiHandle(from, person, m);
   if (from !== cid) return;            // everything below is host-only
   if (m.t === 'start') return startAuction();
+  if (m.t === 'makeHost') return transferHost(m.to);
   if (m.t === 'pause'){
     const c = S.cur; if (!c || c.status !== 'bidding') return;
     if (!c.paused){ c.paused = true; c.left = Math.max(0, endsAt - Date.now()); addLog('⏸ Auction paused'); }
@@ -254,7 +264,7 @@ function rtmHandle(from, person, m){
   }
 }
 function hostTick(){
-  if (!S || S.phase !== 'auction' || !S.cur) return;
+  if (!isHost || !S || S.host !== cid || S.phase !== 'auction' || !S.cur) return;
   const now = Date.now(), c = S.cur;
   if (c.status === 'bidding' && !c.paused && now >= endsAt) hammer();
   else if (c.status === 'rtm_offer' && now >= endsAt){ addLog(`${c.rtmTeam} let the RTM window lapse`); sell(c.team, c.bid, false); }
@@ -454,6 +464,13 @@ function simulate(s, seed){
 window.__fantasy = { squadOf: c => squadOf(c), checkXI: (c, p) => checkXI(c, p), autoPick: c => autoPick(c), teamScore: c => teamScore(c) };
 
 // ---------- sync ----------
+// Every client keeps a full replica of the room state (S, with version S.v and host epoch S.ep) and
+// saves it in localStorage. The host of epoch e listens on the PeerJS id hostId(code, e). When the host
+// disappears, the remaining players elect the earliest-joined connected player, who takes over at epoch e+1.
+const hostId = (code, ep) => PREFIX + code + (ep ? '-h' + ep : '');
+const HB_MS = 1500, HOST_LOST_MS = 5000, CLAIM_STEP_MS = 6000;
+let hpeer = null, hostTimers = false, lastHostMsg = 0, migrating = null, claimTimer = null;
+let scanTimer = null, scanConns = [], scanRounds = 0, joinCode = null, myName = '';
 function err(to, msg){ if (to === cid) toast(msg); else if (conns[to] && conns[to].open) conns[to].send({ t: 'err', msg }); }
 function snapshot(){
   const s = Object.assign({}, S);
@@ -461,82 +478,250 @@ function snapshot(){
   return s;
 }
 function broadcast(){ const snap = snapshot(); Object.values(conns).forEach(c => { if (c.open) try { c.send({ t: 'state', s: snap }); } catch {} }); return snap; }
+function persist(snap){ if (S) store.set('ipl-room', { S: snap || S, savedAt: Date.now(), name: myName }); }
 function commit(){
   S.v++;
   const snap = broadcast();
-  store.set('ipl-host', { S, endsLeft: Math.max(0, endsAt - Date.now()), savedAt: Date.now() });
+  persist(snap);
   recvAt = Date.now(); render(snap);
 }
+window.__net = () => ({ isHost, ep: S && S.ep, host: S && S.host, connected: !!(hostConn && hostConn.open), hostEp: hostConn && hostConn._ep, peer: peer && peer.id, migrating: !!migrating, v: S && S.v });
 
 // ---------- networking ----------
 function setConn(ok, text){ const b = $('connBadge'); b.classList.remove('hidden'); b.classList.toggle('bad', !ok); b.textContent = text; }
 function makeCode(){ const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
-let hostTimers = false;
-function startHost(state, attempt = 0){
-  isHost = true; S = state;
-  peer = new Peer(PREFIX + S.code, { config: ICE, debug: 1 });
-  peer.on('open', () => { setConn(true, 'Room open'); if (S.people[cid]) S.people[cid].peer = peer.id; enterRoom(); commit(); });
-  peer.on('connection', conn => {
-    conn.on('data', m => {
-      if (!m || typeof m !== 'object') return;
-      if (m.t === 'hello' && m.cid){ conn._cid = m.cid; conns[m.cid] = conn; }
-      if (conn._cid) hostHandle(conn._cid, m);
-    });
-    conn.on('close', () => { if (conn._cid && S.people[conn._cid] && conns[conn._cid] === conn){ S.people[conn._cid].online = false; delete conns[conn._cid]; commit(); } });
-  });
-  peer.on('call', onIncomingCall);
-  peer.on('error', e => {
-    if (e.type === 'unavailable-id'){
-      if (state.phase === 'lobby' && state.v === 0 && attempt < 3){ peer.destroy(); state.code = makeCode(); return startHost(state, attempt + 1); }
-      setConn(false, 'Reclaiming room…'); peer.destroy(); setTimeout(() => startHost(state, attempt + 1), 4000); return;
+
+// every player (host included) has a personal peer: voice calls, the data link to the host and host notices
+function startPlayerPeer(onOpen){
+  const pp = new Peer({ config: ICE, debug: 1 }); peer = pp;
+  let first = true;
+  pp.on('open', id => {
+    if (S && S.people[cid] && S.people[cid].peer !== id){
+      if (isHost){ S.people[cid].peer = id; commit(); }
+      else if (hostConn && hostConn.open) hostConn.send({ t: 'voice', on: voice.on, muted: voice.muted, peer: id });
     }
-    if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error'){ setConn(false, 'Reconnecting…'); setTimeout(() => { try { peer.reconnect(); } catch {} }, 2000); return; }
-    if (e.type === 'peer-unavailable') return;   // a voice peer that left
+    if (first){ first = false; if (onOpen) onOpen(); }
+  });
+  pp.on('call', onIncomingCall);
+  pp.on('connection', c => {               // a new host announcing itself
+    c.on('data', m => {
+      if (m && m.t === 'hostAt' && S && m.code === S.code && !isHost && (m.ep || 0) >= (S.ep || 0) && !(hostConn && hostConn.open && hostConn._ep === m.ep)) tryHost(m.ep);
+      setTimeout(() => { try { c.close(); } catch {} }, 500);
+    });
+    c.on('error', () => {});
+  });
+  pp.on('error', e => {
+    if (e.type === 'peer-unavailable') return;          // scanning, or a voice peer that left
+    if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error'){ setTimeout(() => { try { if (!pp.destroyed) pp.reconnect(); } catch {} }, 2000); return; }
     console.warn('peer error', e.type, e);
   });
-  peer.on('disconnected', () => { setConn(false, 'Reconnecting…'); setTimeout(() => { try { peer.reconnect(); } catch {} }, 1500); });
+  pp.on('disconnected', () => setTimeout(() => { try { if (!pp.destroyed) pp.reconnect(); } catch {} }, 1500));
+}
+
+// ----- host side -----
+function onHostConn(conn){
+  conn.on('data', m => {
+    if (!isHost || !m || typeof m !== 'object') return;
+    if (m.t === 'hello' && m.cid){ const old = conns[m.cid]; conn._cid = m.cid; conns[m.cid] = conn; if (old && old !== conn) try { old.close(); } catch {} }
+    if (conn._cid) hostHandle(conn._cid, m);
+  });
+  conn.on('close', () => { if (isHost && conn._cid && S.people[conn._cid] && conns[conn._cid] === conn){ S.people[conn._cid].online = false; delete conns[conn._cid]; commit(); } });
+  conn.on('error', () => {});
+}
+function startHostPeer(ep, how, attempt = 0){
+  if (hpeer) try { hpeer.destroy(); } catch {}
+  const hp = new Peer(hostId(S.code, ep), { config: ICE, debug: 1 }); hpeer = hp;
+  hp.on('open', () => { if (hpeer === hp && isHost) hostReady(how); });
+  hp.on('connection', onHostConn);
+  hp.on('error', e => {
+    if (hpeer !== hp) return;
+    if (e.type === 'unavailable-id'){
+      hp.destroy(); hpeer = null;
+      if (how === 'create' && attempt < 3){ S.code = makeCode(); return startHostPeer(0, how, attempt + 1); }
+      return stepDown('Another player is already hosting – joining them');   // someone else claimed this epoch first
+    }
+    if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error'){ setConn(false, 'Reconnecting…'); setTimeout(() => { try { if (!hp.destroyed) hp.reconnect(); } catch {} }, 2000); return; }
+    if (e.type === 'peer-unavailable') return;
+    console.warn('host peer error', e.type, e);
+  });
+  hp.on('disconnected', () => { if (hpeer !== hp) return; setConn(false, 'Reconnecting…'); setTimeout(() => { try { if (!hp.destroyed) hp.reconnect(); } catch {} }, 1500); });
+}
+function becomeHost(ep, how){        // how: create | migrate | transfer | resume
+  clearTimeout(claimTimer); migrating = null; stopScan();
+  if (hostConn){ const h = hostConn; hostConn = null; try { h.close(); } catch {} }
+  isHost = true;
+  if (how !== 'create'){
+    const now = Date.now(), elapsed = now - (recvAt || now), prev = S.host;
+    S.ep = ep; S.host = cid;
+    Object.entries(S.people).forEach(([k, p]) => { if (k !== cid) p.online = false; });   // everyone reconnects within seconds
+    if (how !== 'transfer' && prev && prev !== cid && S.people[prev]) S.people[prev].voice = false;
+    const me = S.people[cid]; if (me){ me.online = true; if (peer && peer.id) me.peer = peer.id; }
+    const c = S.cur;
+    if (S.phase === 'auction' && c){
+      const left = c.paused ? (c.left || 0) : Math.max(0, (c.left || 0) - elapsed);
+      if (c.status === 'bidding'){ if (!c.paused){ c.paused = true; c.mig = true; } c.left = c.mig ? Math.max(left, 8000) : left; }
+      else if (String(c.status).startsWith('rtm')) endsAt = now + Math.max(left, 10000) + 3000;
+      nextAt = now + 4000;
+    }
+    addLog(`👑 ${me ? me.name : 'A player'} is now the host`);
+  } else { S.host = cid; S.ep = 0; }
   if (!hostTimers){
     hostTimers = true;
     setInterval(hostTick, 200);
-    setInterval(() => { if (S && S.phase === 'auction') broadcast(); }, 3000);
+    setInterval(() => { if (isHost && S && S.phase === 'auction') broadcast(); }, 3000);
+    setInterval(() => { if (isHost && S) Object.values(conns).forEach(c => { if (c.open) try { c.send({ t: 'hb', v: S.v, ep: S.ep }); } catch {} }); }, HB_MS);
+    setInterval(probeNewerHost, 8000);
+  }
+  startHostPeer(ep, how);
+}
+function hostReady(how){
+  if (!document.body.dataset.inroom) enterRoom();
+  setConn(true, 'Room open · you are host');
+  commit();
+  if (how !== 'create'){
+    toast('You are now the host');
+    // tell everyone where the room lives now (faster than waiting for their scan)
+    Object.entries(S.people).forEach(([k, p]) => {
+      if (k === cid || !p.peer || !peer || !peer.open) return;
+      try { const c = peer.connect(p.peer, { reliable: true }); c.on('open', () => { c.send({ t: 'hostAt', code: S.code, ep: S.ep }); setTimeout(() => { try { c.close(); } catch {} }, 1500); }); c.on('error', () => {}); setTimeout(() => { try { c.close(); } catch {} }, 8000); } catch {}
+    });
+  }
+  if (S.cur && S.cur.mig) setTimeout(resumeAfterMigration, 3500);
+}
+function resumeAfterMigration(){
+  const c = S && S.cur;
+  if (!isHost || !c || !c.mig) return;
+  delete c.mig;
+  if (c.status === 'bidding' && c.paused){ c.paused = false; endsAt = Date.now() + Math.max(c.left || 0, 5000); addLog('▶ Auction resumed after the host change'); }
+  commit();
+}
+function transferHost(to){
+  const p = S.people[to];
+  if (!p || to === cid || !conns[to] || !conns[to].open) return err(cid, 'That player is not connected right now');
+  const ep = (S.ep || 0) + 1;
+  S.host = to; S.ep = ep; addLog(`👑 ${S.people[cid] ? S.people[cid].name : 'The host'} handed host to ${p.name}`);
+  commit();
+  try { conns[to].send({ t: 'takeHost', ep }); } catch {}
+  setTimeout(() => stepDown(null), 800);
+}
+function stepDown(msg){
+  isHost = false;
+  const hp = hpeer; hpeer = null;
+  Object.keys(conns).forEach(k => { try { conns[k].close(); } catch {} delete conns[k]; });
+  if (hp) setTimeout(() => { try { hp.destroy(); } catch {} }, 300);
+  lastHostMsg = Date.now(); migrating = null; clearTimeout(claimTimer);
+  if (msg) toast(msg);
+  setConn(false, 'Connecting to the host…');
+  if (S) render(S);
+  startScan();
+}
+function probeNewerHost(){      // split-brain guard: if a newer host exists, join it
+  if (!isHost || !peer || !peer.open || !S) return;
+  for (let e = (S.ep || 0) + 1; e <= (S.ep || 0) + 3; e++){
+    try {
+      const c = peer.connect(hostId(S.code, e), { reliable: true });
+      const t = setTimeout(() => { try { c.close(); } catch {} }, 7000);
+      c.on('open', () => { clearTimeout(t); try { c.close(); } catch {} if (isHost && S.ep < e){ stepDown('Another player took over as host – rejoining as a player'); } });
+      c.on('error', () => {});
+    } catch {}
   }
 }
-let joinCode = null, myName = '';
-function startGuest(code, name){
-  isHost = false; joinCode = code; myName = name;
-  peer = new Peer({ config: ICE, debug: 1 });
-  peer.on('open', connectHost);
-  peer.on('call', onIncomingCall);
-  peer.on('error', e => {
-    if (e.type === 'peer-unavailable'){
-      if (!S || String(e.message || '').includes(PREFIX + joinCode)){ $('homeMsg').textContent = `Room ${code} not found. Check the code, and make sure the host still has the game open.`; setConn(false, 'Room not found'); setTimeout(connectHost, 4000); }
-      return;
-    }
-    setConn(false, 'Connection problem'); console.warn('peer error', e.type, e);
-  });
-  peer.on('disconnected', () => setTimeout(() => { try { peer.reconnect(); } catch {} }, 1500));
+
+// ----- player side -----
+function startScan(){
+  if (isHost) return;
+  if (scanTimer) return;
+  scanRounds = 0;
+  const round = () => {
+    if (isHost || (hostConn && hostConn.open)){ stopScan(); return; }
+    const now = Date.now();
+    scanConns = scanConns.filter(c => { if (!c.open && now - c._at > 10000){ try { c.close(); } catch {} return false; } return true; });
+    const base = S ? Math.max(0, (S.ep || 0) - 1) : 0, n = 12;
+    for (let e = base; e < base + n; e++) if (!scanConns.some(c => c._ep === e && !c.open)) tryHost(e);
+    scanRounds++;
+    if (!S && scanRounds === 4){ $('homeMsg').textContent = `Room ${joinCode} not found yet. Check the code; still trying…`; setConn(false, 'Room not found'); }
+  };
+  round(); scanTimer = setInterval(round, 2000);
 }
-function connectHost(){
-  if (hostConn && hostConn.open) return;
-  setConn(false, 'Connecting…');
-  const c = peer.connect(PREFIX + joinCode, { reliable: true });
-  hostConn = c;
-  c.on('open', () => { setConn(true, 'Connected'); c.send({ t: 'hello', cid, name: myName, peer: peer.id }); if (voice.on) c.send({ t: 'voice', on: true, muted: voice.muted, peer: peer.id }); });
-  c.on('data', async m => {
-    if (m.t === 'state'){
-      if (!ED || ED.id !== m.s.edition) await loadEdition(m.s.edition);
-      S = m.s; recvAt = Date.now();
-      if (!document.body.dataset.inroom) enterRoom();
-      render(S);
-    } else if (m.t === 'err') toast(m.msg);
+function stopScan(){
+  clearInterval(scanTimer); scanTimer = null;
+  scanConns.forEach(c => { if (c !== hostConn) try { c.close(); } catch {} }); scanConns = [];
+}
+function tryHost(ep){
+  if (!peer || !peer.open || !joinCode) return;
+  const c = peer.connect(hostId(joinCode, ep), { reliable: true }); c._ep = ep; c._at = Date.now(); scanConns.push(c);
+  c.on('open', () => {
+    if (isHost || (hostConn && hostConn.open && hostConn !== c && (hostConn._ep || 0) >= ep)){ try { c.close(); } catch {} return; }
+    if (hostConn && hostConn !== c){ const h = hostConn; hostConn = null; try { h.close(); } catch {} }
+    adoptHost(c);
   });
-  c.on('close', () => { setConn(false, 'Host disconnected – retrying'); setTimeout(connectHost, 3000); });
+  c.on('data', m => { if (c === hostConn) onHostData(m); });
+  c.on('close', () => {
+    if (hostConn !== c) return;
+    hostConn = null;
+    if (isHost) return;
+    setConn(false, 'Host disconnected – reconnecting…');
+    lastHostMsg = Math.min(lastHostMsg, Date.now() - (HOST_LOST_MS - 2000));   // a closed link counts as most of the timeout
+    startScan();
+  });
   c.on('error', () => {});
 }
+function adoptHost(c){
+  hostConn = c; scanConns = scanConns.filter(x => x !== c); stopScan();
+  lastHostMsg = Date.now(); migrating = null; clearTimeout(claimTimer);
+  setConn(true, 'Connected');
+  c.send({ t: 'hello', cid, name: myName, peer: peer.id, voice: voice.on, muted: voice.muted });
+}
+async function onHostData(m){
+  if (!m || isHost) return;
+  lastHostMsg = Date.now();
+  if (m.t === 'state'){
+    if (S && m.s.code === S.code && (m.s.ep || 0) < (S.ep || 0)) return;     // an outdated host
+    if (!ED || ED.id !== m.s.edition) await loadEdition(m.s.edition);
+    const prevHost = S && S.host;
+    S = m.s; recvAt = Date.now(); joinCode = S.code;
+    if (!document.body.dataset.inroom) enterRoom();
+    if (prevHost && S.host && prevHost !== S.host){
+      const hp = S.people[S.host];
+      toast(S.host === cid ? 'You are becoming the host…' : `${hp ? hp.name : 'Someone'} is now the host`);
+    }
+    persist(); render(S);
+  } else if (m.t === 'err') toast(m.msg);
+  else if (m.t === 'takeHost') becomeHost(m.ep, 'transfer');
+}
+function beginMigration(){
+  const E = S.ep || 0, old = S.host;
+  const others = Object.entries(S.people).filter(([k, p]) => k !== cid && k !== old && p.online !== false);
+  const L = others.concat(S.people[cid] ? [[cid, S.people[cid]]] : [])
+    .sort((a, b) => ((a[0] === old) - (b[0] === old)) || ((a[1].j ?? 99) - (b[1].j ?? 99)) || (a[0] < b[0] ? -1 : 1))
+    .map(([k]) => k);
+  const idx = Math.max(0, L.indexOf(cid));
+  migrating = { E, L, idx, at: Date.now() };
+  if (hostConn){ const h = hostConn; hostConn = null; try { h.close(); } catch {} }   // the link to the lost host is dead even if it still looks open
+  setConn(false, 'Host left – switching host…');
+  if (S.cur && S.phase === 'auction') lastBannerKey = '';
+  startScan();
+  claimTimer = setTimeout(() => {
+    if (!migrating || isHost || (hostConn && hostConn.open)) return;
+    becomeHost(E + 1 + idx, 'migrate');
+  }, idx * CLAIM_STEP_MS);
+}
+setInterval(() => {      // host-loss detector
+  if (isHost || !S || !peer || !peer.open || !document.body.dataset.inroom || migrating) return;
+  if (Date.now() - lastHostMsg < HOST_LOST_MS) return;
+  beginMigration();
+}, 500);
 function send(m){
   if (isHost) hostHandle(cid, m);
   else if (hostConn && hostConn.open) hostConn.send(m);
-  else toast('Not connected to the host yet');
+  else if (m.t !== 'voice') toast('Not connected to the host right now – reconnecting…');
+}
+function rejoinRoom(saved, name){
+  myName = name; S = saved.S; joinCode = S.code; recvAt = Date.now();
+  if (S.cur && S.cur.status === 'bidding' && !S.cur.paused){ S.cur.paused = true; S.cur.mig = true; S.cur.left = Math.max(S.cur.left || 0, 8000); }
+  enterRoom(); render(S); setConn(false, 'Reconnecting to the room…');
+  lastHostMsg = Date.now();
+  startPlayerPeer(startScan);
 }
 
 // ---------- voice chat: WebRTC audio mesh over PeerJS media calls ----------
@@ -593,9 +778,10 @@ function syncVoice(){
   if (!voice.on || !S || !peer || !peer.id) return;
   const want = new Set();
   Object.entries(S.people).forEach(([k, p]) => {
-    if (k === cid || !p.voice || !p.peer || p.online === false) return;
-    want.add(p.peer);
+    if (k === cid || !p.voice || !p.peer) return;
     const c = voice.calls[p.peer];
+    if (p.online === false && !(c && c.open)) return;   // keep live links while people reconnect to a new host
+    want.add(p.peer);
     if (c && (c.open || Date.now() - c._at < 12000)) return;
     if (cid < k){                       // the lower client id places the call; the other answers
       if (c) try { c.close(); } catch {}
@@ -636,7 +822,18 @@ function render(s){
   if (s.phase === 'lobby'){ show('lobby'); renderLobby(s); }
   else if (s.phase === 'auction'){ show('auction'); renderAuction(s); }
   else { show('xi'); renderXI(s); }
-  renderComms(); syncVoice();
+  renderComms(); syncVoice(); renderHostBar(s);
+}
+function renderHostBar(s){
+  const el = $('hostBar'); if (!el) return;
+  const others = Object.entries(s.people).filter(([k, p]) => k !== cid && p.online !== false);
+  if (!isHost || s.host !== cid || !others.length){ el.classList.add('hidden'); el._k = ''; return; }
+  const back = s.orig && s.orig !== cid && s.people[s.orig] && s.people[s.orig].online !== false;
+  const key = JSON.stringify([others.map(o => [o[0], o[1].name]), back]);
+  el.classList.remove('hidden');
+  if (el._k === key) return; el._k = key;
+  el.innerHTML = (back ? `<span>👋 ${esc(s.people[s.orig].name)} created this room and is back.</span><button class="btn small primary" data-act="givehost" data-to="${esc(s.orig)}">Transfer host to ${esc(s.people[s.orig].name)}</button>` : '<span>👑 You are the host</span>') +
+    `<span class="hb-make"><select id="hHostTo" aria-label="Player to make host">${others.map(([k, p]) => `<option value="${esc(k)}">${esc(p.name)}${p.team ? ' · ' + p.team : ''}</option>`).join('')}</select><button class="btn small ghost" data-act="makehost">Make host</button></span>`;
 }
 function renderLobby(s){
   $('lobbyCode').textContent = s.code;
@@ -650,7 +847,7 @@ function renderLobby(s){
     return `<div class="${cls}" data-team="${c}" style="${teamBg(c)}"><div class="abbr">${c}</div><div class="full">${TEAMS[c].n}</div>
       <div class="tp">Purse ${fmt(t.purse)} · ${squadCount(c, s)}/25 · ✈︎${osCount(c, s)}/8${t.rtm ? ` · ${t.rtm} RTM${t.rtmU ? ' (uncapped only)' : ''}` : ''}</div>${owner ? `<div class="owner">${esc(owner[1].name)}${owner[0] === cid ? ' (you)' : ''}</div>` : ''}</div>`;
   }).join('');
-  $('peopleList').innerHTML = Object.entries(s.people).map(([k, p]) => `<li><span>${p.voice ? `<span class="vdot" data-vk="${esc(k === cid ? cid : p.peer || '')}"></span>` : ''}${esc(p.name)}${k === cid ? ' (you)' : ''}${p.online === false ? ' · offline' : ''}</span><b>${p.team || 'no team yet'}</b></li>`).join('');
+  $('peopleList').innerHTML = Object.entries(s.people).map(([k, p]) => `<li><span>${p.voice ? `<span class="vdot" data-vk="${esc(k === cid ? cid : p.peer || '')}"></span>` : ''}${esc(p.name)}${k === cid ? ' (you)' : ''}${k === s.host ? ' 👑' : ''}${p.online === false ? ' · offline' : ''}</span><b>${p.team || 'no team yet'}</b></li>`).join('');
   $('hostLobby').classList.toggle('hidden', !isHost); $('guestWait').classList.toggle('hidden', isHost);
 }
 
@@ -690,6 +887,7 @@ function renderAuction(s){
   else if (c.status === 'unsold'){ banner.className = 'banner unsold'; banner.innerHTML = `UNSOLD<div class="sub">${esc(p.name)}</div>`; if (lastBannerKey !== key) beep(220, .25); }
   else if (c.status === 'undone'){ banner.className = 'banner info'; banner.innerHTML = 'Sale undone<div class="sub">The player comes back on the block</div>'; }
   else if (c.status === 'done'){ banner.className = 'banner info'; banner.innerHTML = 'Bidding closed'; }
+  else if (c.paused && c.mig){ banner.className = 'banner info'; banner.innerHTML = `👑 Host changed<div class="sub">The auction resumes in a moment</div>`; }
   else if (c.paused){ banner.className = 'banner info'; banner.innerHTML = `⏸ Paused<div class="sub">${isHost ? 'Tap Resume to continue' : 'The host paused the auction'}</div>`; }
   else banner.className = 'banner hidden';
   if (c.status === 'bidding' && lastBidV !== c.bid && c.bid != null) beep(600, .08);
@@ -737,7 +935,7 @@ function drawTimer(s){
   const c = s.cur; if (!c) return;
   let left = c.left || 0;
   const live = (c.status === 'bidding' && !c.paused) || String(c.status).startsWith('rtm');
-  left = live ? Math.max(0, left - (Date.now() - recvAt)) : 0;
+  left = live ? Math.max(0, left - (Date.now() - recvAt)) : (c.paused ? left : 0);
   const frac = Math.min(1, left / (c.dur || s.timer * 1000));
   $('timerArc').style.strokeDashoffset = String(119.4 * (1 - frac));
   $('timerTxt').textContent = Math.ceil(left / 1000);
@@ -885,8 +1083,9 @@ async function init(){
   };
   $('inEdition').onchange = syncMode; syncMode();
   $('inPurseMode').onchange = () => $('freshPurseWrap').classList.toggle('hidden', $('inPurseMode').value !== 'fresh');
-  const saved = store.get('ipl-host', null);
-  if (saved && saved.S && saved.S.ovr && Date.now() - saved.savedAt < 6 * 3600e3) { $('btnResume').classList.remove('hidden'); $('btnResume').textContent = `Resume my room ${saved.S.code}`; }
+  const saved = store.get('ipl-room', null);
+  const fresh = saved && saved.S && saved.S.code && Date.now() - saved.savedAt < 6 * 3600e3;
+  if (fresh){ $('btnResume').classList.remove('hidden'); $('btnResume').textContent = `Rejoin room ${saved.S.code}`; }
   const qs = new URLSearchParams(location.search).get('room');
   if (qs) $('inCode').value = qs.toUpperCase();
   const needName = () => { const n = $('inName').value.trim(); if (!n){ $('homeMsg').textContent = 'Enter your name first'; $('inName').focus(); return null; } store.set('ipl-name', n); return n; };
@@ -895,27 +1094,29 @@ async function init(){
     $('btnCreate').disabled = true; $('homeMsg').textContent = 'Opening room…';
     const ed = $('inEdition').value; await loadEdition(ed);
     const st = newState(makeCode(), ed, $('inPurseMode').value, Math.max(10, Math.min(200, +$('inFreshPurse').value || 120)), Math.max(5, Math.min(60, +$('inTimer').value || 15)));
-    st.people[cid] = { name: n, team: null, online: true };
-    startHost(st);
+    st.people[cid] = { name: n, team: null, online: true, j: 0 }; st.host = cid; st.orig = cid; st.ep = 0; st.jn = 0;
+    myName = n; S = st; isHost = true;
+    startPlayerPeer(() => { S.people[cid].peer = peer.id; becomeHost(0, 'create'); });
   };
-  $('btnResume').onclick = async () => {
-    const n = needName(); if (!n) return;
-    const sv = store.get('ipl-host', null); await loadEdition(sv.S.edition);
-    endsAt = Date.now() + (sv.endsLeft || 10000); nextAt = Date.now() + 3000;
-    if (sv.S.cur && sv.S.cur.status === 'bidding' && !sv.S.cur.paused){ sv.S.cur.paused = true; sv.S.cur.left = Math.max(sv.endsLeft || 0, 10000); }
-    if (sv.S.cur && String(sv.S.cur.status).startsWith('rtm')) endsAt = Date.now() + 15000;
-    Object.values(sv.S.people).forEach(p => { p.voice = false; p.online = false; });
-    if (sv.S.people[cid]) sv.S.people[cid].online = true;
-    $('homeMsg').textContent = 'Reopening room (can take a few seconds)…';
-    startHost(sv.S, 9);
+  const doRejoin = async n => {
+    const sv = store.get('ipl-room', null); if (!sv || !sv.S) return;
+    $('homeMsg').textContent = 'Rejoining room ' + sv.S.code + '…';
+    await loadEdition(sv.S.edition);
+    rejoinRoom(sv, n);
   };
+  $('btnResume').onclick = () => { const n = needName(); if (n) doRejoin(n); };
   $('btnJoin').onclick = () => {
     const n = needName(); if (!n) return;
     const code = $('inCode').value.trim().toUpperCase();
     if (code.length < 4){ $('homeMsg').textContent = 'Enter the room code'; return; }
+    const sv = store.get('ipl-room', null);
+    if (sv && sv.S && sv.S.code === code && Date.now() - sv.savedAt < 6 * 3600e3) return doRejoin(n);
     $('btnJoin').disabled = true; $('homeMsg').textContent = 'Connecting to room ' + code + '…';
-    startGuest(code, n);
+    myName = n; joinCode = code; S = null; isHost = false;
+    startPlayerPeer(startScan);
   };
+  // a reload inside a room (anyone, including the host) resumes it automatically
+  if (fresh && qs && qs.toUpperCase() === saved.S.code && store.get('ipl-name', '')){ doRejoin(store.get('ipl-name', '')); }
   $('teamPicker').onclick = e => {
     const el = e.target.closest('[data-team]'); if (!el) return;
     const code = el.dataset.team;
@@ -940,6 +1141,8 @@ async function init(){
     if (act === 'noraise') send({ t: 'raise', amount: null });
     if (act === 'match-yes') send({ t: 'match', yes: true });
     if (act === 'match-no') send({ t: 'match', yes: false });
+    if (act === 'givehost') send({ t: 'makeHost', to: a.dataset.to });
+    if (act === 'makehost'){ const sel = $('hHostTo'); if (sel && sel.value && confirm('Make ' + sel.options[sel.selectedIndex].text + ' the host?')) send({ t: 'makeHost', to: sel.value }); }
     if (act === 'accel') send({ t: 'accel', pids: [...document.querySelectorAll('.accp:checked')].map(x => x.value) });
   });
   document.addEventListener('change', e => {
@@ -980,7 +1183,6 @@ async function init(){
   $('btnVoice').onclick = () => voice.on ? leaveVoice() : joinVoice();
   $('btnMute').onclick = toggleMute;
   $('chatForm').onsubmit = e => { e.preventDefault(); const v = $('chatIn').value.trim(); if (!v) return; send({ t: 'chat', text: v }); $('chatIn').value = ''; };
-  window.addEventListener('beforeunload', e => { if (isHost && S && S.phase !== 'lobby'){ e.preventDefault(); e.returnValue = ''; } });
 }
 window.__state = () => S; window.__P = pid => P(pid);
 init().catch(e => { $('homeMsg').textContent = 'Could not load player data: ' + e.message; });

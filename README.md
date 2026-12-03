@@ -16,6 +16,14 @@ The host can pause, sell now, skip a player, go to the next player, run an **acc
 ### Voice and text chat
 Tap the round **🎙💬** button (bottom right) in any room, then **Join voice**. Your browser asks for microphone permission the first time – allow it. Everyone in voice is connected directly to everyone else (WebRTC mesh); a green dot lights up next to whoever is speaking. **Mute** turns your mic off; **Leave voice** hangs up. If you deny the microphone you still join to listen. The same panel has a text chat for the room. Use headphones to avoid echo. Voice works best for up to about 6–8 people (each person sends their audio to everyone).
 
+### If the host leaves
+The room does not depend on the host. Every player's browser keeps a full copy of the game (and saves it on the device), so if the host closes the tab, loses network or their phone dies:
+- within about 5 seconds the remaining players automatically pick a new host – the player who joined earliest and is still connected, so nobody has to vote – and everyone reconnects to them under the same room code;
+- the auction continues from exactly where it was (same player on the block, same top bid, purses and squads). The bid timer pauses during the switch and resumes about 3 seconds later. Everyone sees "<name> is now the host" and the host controls appear for the new host;
+- voice chat keeps working: everyone's audio goes directly between players, so only the leaving host's voice stops.
+
+When the original host comes back (open the room link again, or **Rejoin room** on the home screen) they rejoin as a normal player with their franchise, and the current host gets a **Transfer host** button to hand host back. The host can also hand over at any time with **Make host** in the bar at the top. Reloading the page in a room (anyone, including the host) rejoins automatically. If everyone left, the first person to come back with **Rejoin room** reopens the room from their saved copy.
+
 ### Host tools
 The host's **Host tools** tab can: set any team's purse (and RTM cards); add any not-yet-sold player to any team at a chosen price (optionally deducting it from the purse); remove a player (bought or retained) from a team with an optional refund – a removed bought player goes back into the unsold pool; reassign a sold player to another team (optionally moving the money too); change a not-yet-sold player's base price or set (he moves to that set in the order); and undo the last sale (money refunded, RTM card restored, and the player comes back on the block next). Every change is synced to everyone instantly and written to the Log tab as "🛠 Host: …".
 
@@ -88,10 +96,10 @@ The breakdown table shows each player's matches and points per match per season.
 **Simulate a season** (host, after the results) plays 14 match days: on each day every XI player scores a random number drawn around his points per match with his real match-to-match spread (seeded, so everyone sees the same result). It shows the season champion, total points, top-scoring days and each team's MVP. It's for fun; the leaderboard above is the real-stats result.
 
 ## How it works
-It is a static site on GitHub Pages, with no backend. Realtime play is peer-to-peer over WebRTC using [PeerJS](https://peerjs.com) and its free public signalling server. The host's browser holds the game state and is the referee; every bid is checked there. Other players connect to the host with the room code.
+It is a static site on GitHub Pages, with no backend. Realtime play is peer-to-peer over WebRTC using [PeerJS](https://peerjs.com) and its free public signalling server. The host's browser is the referee (every bid is checked there) and sends the game state to everyone; every player keeps a copy, so any player can take over as host. The host of the room listens on a PeerJS id derived from the room code and a host number (the code itself, then code-h1, code-h2, … after each host change), and players look for the current one automatically. Each player also has a personal peer for voice, so voice calls go directly between players and do not pass through the host.
 
 ### Limitations
-- **The host must keep the tab open**, ideally on a laptop or a phone with the screen kept on. If the host closes the tab, the room pauses. Reopening the site on the same device offers **Resume my room**, which restores the auction under the same code.
+- The room survives the host leaving (see "If the host leaves"), but changes the host made in the last second or two before vanishing may be lost. If the host only lost network briefly and others already switched, the old host's browser notices the new host and rejoins as a player.
 - Some strict mobile networks or corporate Wi-Fi block peer-to-peer connections. If a friend can't join, they can try another network (for example, switch between Wi-Fi and mobile data). The game includes public STUN servers and a free public TURN relay as a fallback, but neither is guaranteed.
 - There are no computer-controlled teams. Teams nobody picked stay out of the auction (and an RTM card only triggers for a team someone is playing).
 - Voice chat is a full mesh, so with many people (more than about 6–8) phones may struggle; some networks need the free public TURN relay, which is not guaranteed. iPhones need Safari 14.5+ (or any browser on iOS 14.5+) and the page must stay in the foreground for the mic to work.
