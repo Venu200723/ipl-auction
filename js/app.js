@@ -366,18 +366,19 @@ function drawTimer(s){
   $('timerTxt').textContent = Math.ceil(left / 1000);
   document.querySelector('.timer').classList.toggle('low', left < 4000);
 }
+function av(img, name){ const ini = esc(String(name).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()); return img ? `<img class="av" loading="lazy" src="${esc(img)}" alt="" onerror="this.outerHTML='<span class=&quot;av ini&quot;>${ini}</span>'">` : `<span class="av ini">${ini}</span>`; }
 function renderTabs(s){
   $('tab-squads').innerHTML = CODES.slice().sort((a, b) => (activeTeams().includes(b) - activeTeams().includes(a))).map(code => {
     const t = s.teams[code], owner = Object.values(s.people).find(p => p.team === code);
     const n = squadCount(t), need = Math.max(0, MIN_SQUAD - n);
-    const bought = t.bought.map(b => { const p = PMAP[b.pid]; return `<div class="sq-row"><span>${esc(p.name)}${p.overseas ? ' ✈︎' : ''} <span class="muted">${esc(p.role ? p.role.toLowerCase() : '')}</span></span><b>${fmt(b.price)}</b></div>`; }).join('');
-    const ret = t.retained.length ? `<details><summary class="muted small">${t.retained.length} retained players</summary>${t.retained.map(r => `<div class="sq-row ret"><span>${esc(r.name)}${r.overseas ? ' ✈︎' : ''}</span><span>retained</span></div>`).join('')}</details>` : (t.baseCount ? `<div class="muted small">${t.baseCount} players retained before the auction (${t.baseOS} overseas)</div>` : '');
+    const bought = t.bought.map(b => { const p = PMAP[b.pid]; return `<div class="sq-row"><span>${av(p.img, p.name)}${esc(p.name)}${p.overseas ? ' ✈︎' : ''} <span class="muted">${esc(p.role ? p.role.toLowerCase() : '')}</span></span><b>${fmt(b.price)}</b></div>`; }).join('');
+    const ret = t.retained.length ? `<details><summary class="muted small">${t.retained.length} retained players</summary>${t.retained.map(r => `<div class="sq-row ret"><span>${av(r.img, r.name)}${esc(r.name)}${r.overseas ? ' ✈︎' : ''}</span><span>retained</span></div>`).join('')}</details>` : (t.baseCount ? `<div class="muted small">${t.baseCount} players retained before the auction (${t.baseOS} overseas)</div>` : '');
     return `<div class="squad"><h4><span><span class="dot" style="${teamBg(code)}"></span> ${code}${owner ? ' · ' + esc(owner.name) : ' · <span class="muted">not playing</span>'}</span>
       <span class="stats">${fmt(t.purse)} left · ${n}/25 · ${osCount(t)}/8 OS${need ? ` · <span style="color:var(--gold2)">needs ${need} more for 18</span>` : ''}</span></h4>${bought || '<div class="muted small">No buys yet</div>'}${ret}</div>`;
   }).join('');
   $('tab-log').innerHTML = s.log.map(l => `<div class="logline">${esc(l)}</div>`).join('') || '<div class="muted">Nothing yet</div>';
   const up = s.order.slice(s.idx + 1).filter(pid => !s.results[pid]).slice(0, 25);
-  $('tab-upcoming').innerHTML = up.map(pid => { const p = PMAP[pid]; return `<div class="up-row"><span class="s">${p.set}</span><span style="flex:1">${esc(p.name)}${p.overseas ? ' ✈︎' : ''}</span><b>${fmt(p.base)}</b></div>`; }).join('') || '<div class="muted">No more players in the list</div>';
+  $('tab-upcoming').innerHTML = up.map(pid => { const p = PMAP[pid]; return `<div class="up-row"><span class="s">${p.set}</span>${av(p.img, p.name)}<span style="flex:1">${esc(p.name)}${p.overseas ? ' ✈︎' : ''}</span><b>${fmt(p.base)}</b></div>`; }).join('') || '<div class="muted">No more players in the list</div>';
   const done = s.order.filter(pid => s.results[pid]);
   $('tab-sold').innerHTML = done.slice().reverse().map(pid => { const p = PMAP[pid], r = s.results[pid]; return `<div class="up-row"><span class="s">${r.s === 'sold' ? r.team : '—'}</span><span style="flex:1">${esc(p.name)}</span><b>${r.s === 'sold' ? fmt(r.price) : 'Unsold'}</b></div>`; }).join('') || '<div class="muted">Nothing yet</div>';
 }

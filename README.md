@@ -47,7 +47,12 @@ Sources:
 Either pool can also be played with empty squads and an equal purse that the host chooses.
 
 ## Photos
-Photos come from Wikimedia Commons via the Wikipedia API and are hotlinked, not re-hosted. A photo is used only when the matching Wikipedia article describes a cricketer of the right nationality (and birth year where known). 42 of the 81 players in the 2027 pool and 64 of the 369 players in the 2026 pool have photos. Everyone else gets an initials avatar, and an initials avatar also replaces any image that fails to load. Each photo's Wikipedia page is stored in `imgSource` in the data files.
+Player photos are stored in the repo as small WebP files in `assets/players/` so they load quickly and reliably on GitHub Pages. They come from these sources, tried in this order:
+1. **Official IPL headshots** from iplt20.com. The site's squad data for every franchise from 2008 to 2026 gives each player's name, country and headshot. A pool player is matched on name plus country, with a careful first-name check for spelling variants. A few lookalike names were blocked by hand.
+2. **Cricbuzz** player photos, matched by exact name. The player must also have appeared in a series that fits their country, for example Ranji Trophy, SMAT or the IPL for Indian players.
+3. **Wikimedia Commons** through Wikipedia.
+
+Coverage: 73 of the 81 players in the 2027 pool, 212 of the 369 in the 2026 pool, and all 184 retained 2027 players. The rest are mostly uncapped domestic players with no photo on any of these sources, and they get an initials avatar. `tools/photo_map.json` records the source page and match for every photo.
 
 ## How it works
 It is a static site on GitHub Pages, with no backend. Realtime play is peer-to-peer over WebRTC using [PeerJS](https://peerjs.com) and its free public signalling server. The host's browser holds the game state and is the referee; every bid is checked there. Other players connect to the host with the room code.

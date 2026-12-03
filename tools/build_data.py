@@ -2,6 +2,13 @@ import json,re
 from collections import Counter,defaultdict
 p26=json.load(open('players2026_raw.json')); p27=json.load(open('players2027_stage.json')); imgs=json.load(open('images.json'))
 ret27=json.load(open('retained2027.json'))
+PHOTO=json.load(open('photo_map.json'))
+def slug(s): return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
+def photo(q):
+    m=PHOTO.get(q['id'])
+    if m: q.update(img=m['img'],imgSource=m['page'],imgCredit=m['src'])
+    elif q.get('img'): q['imgCredit']='Wikimedia Commons'
+
 NAT={'India':['indian'],'Australia':['australian'],'England':['english','british'],'New Zealand':['new zealand'],'South Africa':['south african'],
  'West Indies':['west indi','jamaican','trinidad','barbad','guyan','antiguan','vincentian','kittitian','grenad','lucian','dominican'],'Sri Lanka':['sri lankan'],
  'Afghanistan':['afghan'],'Bangladesh':['bangladeshi'],'Ireland':['irish'],'Zimbabwe':['zimbabwean'],'USA':['american'],'UAE':['emirati','uae'],'Nepal':['nepal'],
@@ -33,6 +40,7 @@ for p in p26:
            set=p['set'],setNo=p['setNo'],base=p['base'],prevTeam=p['prevTeam'],listNo=p['sr'])
     im=image_for(p['name'],p['country'],p['dob'])
     if im: q.update(im)
+    photo(q)
     players.append(q)
 purse26={'CSK':(4340,16,4),'DC':(2180,17,3),'GT':(1290,20,4),'KKR':(6430,12,2),'LSG':(2295,19,4),'MI':(275,20,7),'PBKS':(1150,21,6),'RCB':(1640,17,6),'RR':(1605,16,7),'SRH':(2550,15,6)}
 ed26=dict(id='2026',title='TATA IPL 2026 Player Auction (Abu Dhabi, 16 Dec 2025)',
@@ -70,6 +78,7 @@ for i,p in enumerate(p27):
     if p['name'] in AVAIL: pl[-1]['avail']=AVAIL[p['name']]
     im=image_for(p['name'],p['country'])
     if im: pl[-1].update(im)
+    photo(pl[-1])
 # provisional sets, IPL-style: capped BA/AL/WK/FA/SP by base price, then uncapped
 def code(p):
     r=p['role']
@@ -95,7 +104,7 @@ assert all('set' in p for p in pl)
 teams27={}
 purse27={'CSK':2805,'DC':3950,'GT':875,'KKR':4165,'LSG':4745,'MI':3025,'PBKS':1860,'RCB':1415,'RR':2705,'SRH':4015}
 for k,v in ret27.items():
-    teams27[k]=dict(purse=purse27[k],count=len(v),overseas=sum(x['overseas'] for x in v),retained=[dict(name=x['name'],overseas=x['overseas']) for x in v])
+    teams27[k]=dict(purse=purse27[k],count=len(v),overseas=sum(x['overseas'] for x in v),retained=[dict(name=x['name'],overseas=x['overseas'],**({'img':PHOTO['r-'+slug(x['name'])]['img']} if 'r-'+slug(x['name']) in PHOTO else {})) for x in v])
 ed27=dict(id='2027',title='TATA IPL 2027 Player Auction register (Goa, 16 Dec 2026) – players with reported base prices',teams=teams27,players=sorted(pl,key=lambda p:(p['setNo'],-p['base'])),
   sources=[dict(what='Register size, salary cap available after retentions (MI updated to Rs 30.25 cr after a later trade)',url='https://www.iplt20.com/news/article/1-220-players-feature-on-auction-register-for-tata-ipl-2027-player-auction',note='IPL media advisory, 25 Nov 2026'),
            dict(what='Retained squads (names, overseas, traded)',url='https://www.iplt20.com/news/article/tata-ipl-2027-player-retentions-announced',note='IPL media advisory, 18 Nov 2026'),
