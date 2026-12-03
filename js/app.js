@@ -107,7 +107,7 @@ function hostHandle(from, m){
     }
     if (!me){ S.jn = (S.jn || 0) + 1; S.people[from] = { name, team: null, online: true, peer: m.peer || null, j: S.jn, voice: !!m.voice, muted: !!m.muted }; addLog(`👋 ${name} joined`); }
     else {
-      const was = me.online; me.name = name; me.online = true; if (m.peer) me.peer = m.peer;
+      const was = me.online; me.name = name; me.online = true; delete me.off; if (m.peer) me.peer = m.peer;
       if ('voice' in m){ me.voice = !!m.voice; me.muted = !!m.muted; }
       if (was === false && from === S.orig) addLog(`👋 ${name} (who created the room) is back`);
     }
@@ -525,7 +525,7 @@ function onHostConn(conn){
     if (m.t === 'hello' && m.cid){ const old = conns[m.cid]; conn._cid = m.cid; conns[m.cid] = conn; if (old && old !== conn) try { old.close(); } catch {} }
     if (conn._cid) hostHandle(conn._cid, m);
   });
-  conn.on('close', () => { if (isHost && conn._cid && S.people[conn._cid] && conns[conn._cid] === conn){ S.people[conn._cid].online = false; delete conns[conn._cid]; commit(); } });
+  conn.on('close', () => { if (isHost && conn._cid && S.people[conn._cid] && conns[conn._cid] === conn){ S.people[conn._cid].online = false; S.people[conn._cid].off = Date.now(); delete conns[conn._cid]; commit(); } });
   conn.on('error', () => {});
 }
 function startHostPeer(ep, how, attempt = 0){
@@ -553,7 +553,7 @@ function becomeHost(ep, how){        // how: create | migrate | transfer | resum
   if (how !== 'create'){
     const now = Date.now(), elapsed = now - (recvAt || now), prev = S.host;
     S.ep = ep; S.host = cid;
-    Object.entries(S.people).forEach(([k, p]) => { if (k !== cid) p.online = false; });   // everyone reconnects within seconds
+    Object.entries(S.people).forEach(([k, p]) => { if (k !== cid && p.online !== false){ p.online = false; p.off = now; } });   // everyone reconnects within seconds
     if (how !== 'transfer' && prev && prev !== cid && S.people[prev]) S.people[prev].voice = false;
     const me = S.people[cid]; if (me){ me.online = true; if (peer && peer.id) me.peer = peer.id; }
     const c = S.cur;
@@ -780,7 +780,7 @@ function syncVoice(){
   Object.entries(S.people).forEach(([k, p]) => {
     if (k === cid || !p.voice || !p.peer) return;
     const c = voice.calls[p.peer];
-    if (p.online === false && !(c && c.open)) return;   // keep live links while people reconnect to a new host
+    if (p.online === false && !(c && c.open && Date.now() - (p.off || 0) < 20000)) return;   // keep live links while people reconnect to a new host; drop them if the person stays away
     want.add(p.peer);
     if (c && (c.open || Date.now() - c._at < 12000)) return;
     if (cid < k){                       // the lower client id places the call; the other answers
